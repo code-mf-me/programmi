@@ -45,20 +45,26 @@ test('la home collega esattamente i cinque programmi con path relativi', () => {
 
 test('la home dichiara i requisiti PWA per l\'installazione', () => {
   const html = read('index.html', 'utf8');
-  expect(html).toContain('<link rel="manifest" href="assets/manifest.webmanifest">');
+  expect(html).toContain('<link rel="manifest" href="manifest.webmanifest">');
   expect(html).toContain('<meta name="theme-color" content="#14213d">');
   expect(html).toContain("navigator.serviceWorker.register('sw.js')");
   expect(existsSync(path.join(root, 'sw.js'))).toBe(true);
 
-  const manifest = JSON.parse(read('assets/manifest.webmanifest', 'utf8'));
+  const manifest = JSON.parse(read('manifest.webmanifest', 'utf8'));
   expect(manifest.start_url).toBe('./');
   expect(manifest.scope).toBe('./');
   expect(manifest.display).toBe('standalone');
   expect(manifest.icons.length).toBeGreaterThan(0);
   for (const icon of manifest.icons) {
-    expect(existsSync(path.join(root, 'assets', icon.src)), icon.src).toBe(true);
+    expect(existsSync(path.join(root, icon.src)), icon.src).toBe(true);
   }
   expect(manifest.icons.some(icon => icon.purpose === 'maskable')).toBe(true);
+
+  const manifestDir = path.dirname(path.join(root, 'manifest.webmanifest'));
+  const startTarget = path.resolve(manifestDir, manifest.start_url, 'index.html');
+  expect(existsSync(startTarget), `start_url risolve su ${startTarget}`).toBe(true);
+  const scopeDir = path.resolve(manifestDir, manifest.scope);
+  expect(existsSync(path.join(scopeDir, 'index.html')), `scope risolve su ${scopeDir}`).toBe(true);
 });
 
 test('originali e output dei test sono esclusi da Git', () => {
