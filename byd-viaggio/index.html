@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BYD Dolphin Surf Comfort (43.2 kWh) - Pianificatore Viaggio & Soste EV</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        matte: {
+                            bg: '#12151C',
+                            surface: '#1A1F29',
+                            panel: '#222834',
+                            border: '#323A4A',
+                            accent: '#00C2FF',
+                            emerald: '#10B981',
+                            amber: '#F59E0B',
+                            rose: '#F43F5E'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stile opaco antiriflesso ad alto contrasto */
+        body {
+            background-color: #12151C;
+            color: #F1F5F9;
+        }
+
+        /* Rimuove freccette/pulsanti + e - dai campi numerici */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        /* Scrollbar opaca */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12151C;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #323A4A;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Slider opachi ad alto contrasto */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 6px;
+            background: #2C3444;
+            border: 1px solid #3E485C;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #00C2FF;
+            border: 3px solid #12151C;
+            margin-top: -7px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #38BDF8;
+        }
+
+        #tempSlider::-webkit-slider-runnable-track {
+            background: linear-gradient(90deg, #3B82F6 0%, #10B981 55%, #F59E0B 80%, #EF4444 100%);
+            border: none;
+        }
+
+        /* Schede opache senza trasparenze lucide */
+        .matte-card {
+            background-color: #1A1F29;
+            border: 1px solid #323A4A;
+        }
+
+        .matte-subcard {
+            background-color: #222834;
+            border: 1px solid #363F50;
+        }
+
+        .radio-pill input:checked + div {
+            background-color: #173446;
+            border-color: #00C2FF;
+            color: #FFFFFF;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Notifica Toast Opaca -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none">
+        <div class="bg-[#222834] border-2 border-[#00C2FF] text-white px-4 py-3 rounded-xl flex items-center gap-3">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-[#00C2FF] text-lg"></i>
+            <span id="toastMessage" class="text-sm font-semibold">Azione completata!</span>
+        </div>
+    </div>
+
+    <!-- Header Opaco Antiriflesso -->
+    <header class="border-b border-[#323A4A] bg-[#161A23] sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-[#00C2FF] flex items-center justify-center text-[#12151C]">
+                    <i class="fa-solid fa-bolt text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">BYD Dolphin Surf</h1>
+                        <span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-[#173446] text-[#00C2FF] border border-[#00C2FF]">Comfort 43.2 kWh</span>
+                    </div>
+                    <p class="text-xs text-slate-300 font-medium">Pianificatore Soste, Tempi di Ricarica LFP & Confronto Costi</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button onclick="toggleSpecsModal()" class="px-3 py-2 rounded-lg bg-[#222834] hover:bg-[#2C3444] text-slate-100 text-xs sm:text-sm font-semibold border border-[#3E485C] transition flex items-center gap-2">
+                    <i class="fa-solid fa-car-battery text-[#00C2FF]"></i>
+                    <span class="hidden sm:inline">Scheda BYD</span>
+                </button>
+                <button onclick="copySummary()" class="px-3 py-2 rounded-lg bg-[#222834] hover:bg-[#2C3444] text-slate-100 text-xs sm:text-sm font-semibold border border-[#3E485C] transition flex items-center gap-2">
+                    <i class="fa-regular fa-copy text-emerald-400"></i>
+                    <span>Copia Piano Viaggio</span>
+                </button>
+                <button onclick="resetDefaults()" class="px-3 py-2 rounded-lg bg-[#331B24] hover:bg-[#45212E] text-rose-300 text-xs sm:text-sm font-semibold border border-rose-700 transition flex items-center gap-2" title="Ripristina valori predefiniti">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="hidden md:inline">Reset</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- COLONNA SINISTRA: PARAMETRI VIAGGIO & RICARICA (6 cols on lg) -->
+            <div class="lg:col-span-6 space-y-5">
+
+                <!-- 1. DISTANZA & PARAMETRI VEICOLO -->
+                <section class="matte-card rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-md bg-[#00C2FF] text-[#12151C] flex items-center justify-center text-xs font-extrabold">1</span>
+                            Distanza & Parametri Veicolo
+                        </h2>
+                        <span class="text-xs text-slate-300 font-mono bg-[#222834] px-2 py-1 rounded border border-[#363F50]">Blade LFP</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Distanza Viaggio -->
+                        <div class="matte-subcard p-4 rounded-xl">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="distanceInput" class="text-xs font-bold text-slate-200 uppercase tracking-wider">Distanza Totale</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="distanceInput" min="5" max="2000" value="420" class="w-20 bg-[#12151C] text-right font-mono font-bold text-[#00C2FF] rounded-lg px-2.5 py-1 text-base border border-[#475569] focus:outline-none focus:border-[#00C2FF]">
+                                    <span class="text-sm font-bold text-slate-300">km</span>
+                                </div>
+                            </div>
+                            <input type="range" id="distanceSlider" min="10" max="1200" step="5" value="420" class="w-full my-2">
+                            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                                <span>10 km</span>
+                                <span>400 km</span>
+                                <span>800 km</span>
+                                <span>1200 km</span>
+                            </div>
+                        </div>
+
+                        <!-- Capacità Batteria & Consumo Base -->
+                        <div class="matte-subcard p-4 rounded-xl flex flex-col justify-between space-y-3">
+                            <div class="flex justify-between items-center">
+                                <label for="batteryCapacity" class="text-xs font-bold text-slate-200 uppercase tracking-wider">Batteria Utile</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="batteryCapacity" min="20" max="120" step="0.1" value="43.2" class="w-20 bg-[#12151C] text-right font-mono font-bold text-white rounded-lg px-2.5 py-1 text-sm border border-[#475569] focus:outline-none focus:border-[#00C2FF]">
+                                    <span class="text-xs font-bold text-slate-300">kWh</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center pt-2.5 border-t border-[#363F50]">
+                                <label for="baseConsumption" class="text-xs font-semibold text-slate-300">Consumo Base (20°C)</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="baseConsumption" min="10" max="30" step="0.1" value="14.8" class="w-16 bg-[#12151C] text-right font-mono font-bold text-white rounded-lg px-2 py-1 text-xs border border-[#475569] focus:outline-none focus:border-[#00C2FF]">
+                                    <span class="text-[11px] font-semibold text-slate-300">kWh/100km</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. PIANIFICAZIONE SOSTE & STRATEGIA RICARICA (NUOVA SEZIONE POTENZIATA) -->
+                <section class="matte-card rounded-xl p-5 border-2 border-[#00C2FF]/60">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-md bg-[#00C2FF] text-[#12151C] flex items-center justify-center text-xs font-extrabold">2</span>
+                            Strategia di Ricarica & Soste
+                        </h2>
+                        <span class="text-xs font-bold text-[#00C2FF] bg-[#173446] px-2.5 py-1 rounded border border-[#00C2FF]/50">
+                            Curva LFP Reale
+                        </span>
+                    </div>
+
+                    <!-- Carica alla Partenza -->
+                    <div class="matte-subcard p-4 rounded-xl mb-4">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="startSocSlider" class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-house-chimney text-emerald-400"></i> Carica alla Partenza (da Casa)
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <span id="startKwhDisplay" class="text-xs font-mono text-slate-300 bg-[#12151C] px-2 py-0.5 rounded border border-[#363F50]">43.2 kWh</span>
+                                <span id="startSocDisplay" class="font-mono text-lg font-extrabold text-emerald-400">100%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="startSocSlider" min="15" max="100" step="1" value="100" class="w-full my-1.5">
+                        <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                            <span>15%</span>
+                            <span>50%</span>
+                            <span>80%</span>
+                            <span>100% (Consigliato LFP)</span>
+                        </div>
+                    </div>
+
+                    <!-- Soglie Sosta: Minima prima di fermarsi & Target Ripartenza -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <!-- Soglia Minima Batteria per Fermarsi -->
+                        <div class="matte-subcard p-3.5 rounded-xl">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label for="minStopSocInput" class="text-xs font-bold text-slate-200">Soglia Minima Fermata</label>
+                                <div class="flex items-center gap-1">
+                                    <input type="number" id="minStopSocInput" min="5" max="50" step="1" value="15" class="w-14 bg-[#12151C] text-right font-mono font-bold text-amber-400 rounded-lg px-2 py-1 text-sm border border-[#475569] focus:outline-none focus:border-amber-400">
+                                    <span class="text-xs font-bold text-slate-300">%</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-snug">
+                                Ti fermi alla colonnina prima che la batteria scenda sotto questa soglia (e all'arrivo).
+                            </p>
+                        </div>
+
+                        <!-- Potenza Colonnina -->
+                        <div class="matte-subcard p-3.5 rounded-xl">
+                            <label for="chargerPowerSelect" class="text-xs font-bold text-slate-200 block mb-1.5">Potenza Colonnina</label>
+                            <select id="chargerPowerSelect" class="w-full bg-[#12151C] border border-[#475569] text-white rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold focus:outline-none focus:border-[#00C2FF]">
+                                <option value="65" selected>Fast DC 65 kW (Max Dolphin Surf)</option>
+                                <option value="50">Fast DC 50 kW (Standard)</option>
+                                <option value="22">AC 11 kW (Max Caricatore Interno)</option>
+                                <option value="7.4">AC 7.4 kW (Monofase)</option>
+                            </select>
+                            <p class="text-[11px] text-slate-400 mt-1.5 leading-snug">
+                                Calcola rallentamento fisiologico LFP sopra l'80%.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Modalità di Ricarica alle Colonnine -->
+                    <div class="matte-subcard p-4 rounded-xl">
+                        <label class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-2.5 block">
+                            Carica alla Ripartenza dalla Colonnina
+                        </label>
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <label class="radio-pill cursor-pointer">
+                                <input type="radio" name="chargeStrategy" value="optimal" class="sr-only" checked>
+                                <div class="p-2.5 rounded-lg border border-[#3E485C] bg-[#1A1F29] text-center transition">
+                                    <div class="text-xs font-bold text-[#00C2FF]">Ottimale</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">Solo quanto serve</div>
+                                </div>
+                            </label>
+                            <label class="radio-pill cursor-pointer">
+                                <input type="radio" name="chargeStrategy" value="80" class="sr-only">
+                                <div class="p-2.5 rounded-lg border border-[#3E485C] bg-[#1A1F29] text-center transition">
+                                    <div class="text-xs font-bold text-emerald-400">Fino all'80%</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">Fast standard</div>
+                                </div>
+                            </label>
+                            <label class="radio-pill cursor-pointer">
+                                <input type="radio" name="chargeStrategy" value="custom" class="sr-only">
+                                <div class="p-2.5 rounded-lg border border-[#3E485C] bg-[#1A1F29] text-center transition">
+                                    <div class="text-xs font-bold text-amber-400">Manuale %</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">Scegli tu il %</div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Controllo manuale target ripartenza (visibile/attivo se scelto Manuale) -->
+                        <div id="customTargetBox" class="hidden pt-2.5 border-t border-[#363F50]">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-semibold text-slate-200">Target Ripartenza Colonnina:</span>
+                                <span id="customTargetDisplay" class="font-mono text-sm font-bold text-amber-400">85%</span>
+                            </div>
+                            <input type="range" id="customTargetSlider" min="30" max="100" step="5" value="85" class="w-full">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. CLIMA ESTERNO & POMPA DI CALORE -->
+                <section class="matte-card rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-md bg-[#00C2FF] text-[#12151C] flex items-center justify-center text-xs font-extrabold">3</span>
+                            Temperatura & Climatizzatore
+                        </h2>
+                        <span id="tempBadge" class="px-2.5 py-1 rounded text-xs font-bold bg-[#14332B] text-emerald-400 border border-emerald-600">
+                            Ottimale
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Temperatura Esterna -->
+                        <div class="matte-subcard p-4 rounded-xl">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="tempSlider" class="text-xs font-bold text-slate-200 uppercase tracking-wider">
+                                    Temp. Esterna
+                                </label>
+                                <span id="tempValueDisplay" class="font-mono text-lg font-extrabold text-white">18 °C</span>
+                            </div>
+                            <input type="range" id="tempSlider" min="-10" max="42" step="1" value="18" class="w-full my-2">
+                            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                                <span>-10°C</span>
+                                <span>10°C</span>
+                                <span>25°C</span>
+                                <span>42°C</span>
+                            </div>
+                            <p id="tempNote" class="text-[11px] text-slate-300 mt-2 leading-snug">
+                                Temperatura ideale per batteria Blade LFP.
+                            </p>
+                        </div>
+
+                        <!-- Climatizzatore / Pompa di calore -->
+                        <div class="matte-subcard p-4 rounded-xl flex flex-col justify-between">
+                            <label class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-2.5">
+                                Climatizzatore (PdC)
+                            </label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="radio-pill cursor-pointer">
+                                    <input type="radio" name="hvacMode" value="off" class="sr-only">
+                                    <div class="p-2 rounded-lg border border-[#3E485C] bg-[#1A1F29] text-center transition">
+                                        <div class="text-xs font-bold text-slate-200">Spento</div>
+                                        <div class="text-[10px] text-slate-400 mt-0.5">0 kW</div>
+                                    </div>
+                                </label>
+                                <label class="radio-pill cursor-pointer">
+                                    <input type="radio" name="hvacMode" value="eco" class="sr-only" checked>
+                                    <div class="p-2 rounded-lg border border-[#3E485C] bg-[#1A1F29] text-center transition">
+                                        <div class="text-xs font-bold text-emerald-400">Eco</div>
+                                        <div id="hvacEcoKw" class="text-[10px] text-slate-300 mt-0.5">~0.2 kW</div>
+                                    </div>
+                                </label>
+                                <label class="radio-pill cursor-pointer">
+                                    <input type="radio" name="hvacMode" value="comfort" class="sr-only">
+                                    <div class="p-2 rounded-lg border border-[#3E485C] bg-[#1A1F29] text-center transition">
+                                        <div class="text-xs font-bold text-[#00C2FF]">Comfort</div>
+                                        <div id="hvacComfortKw" class="text-[10px] text-slate-300 mt-0.5">~0.4 kW</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <p class="text-[11px] text-slate-300 mt-2.5 leading-snug">
+                                Pompa di calore di serie: limita il calo di autonomia invernale.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. PERCORSO, MODALITÀ GUIDA & CARICO -->
+                <section class="matte-card rounded-xl p-5 space-y-4">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-md bg-[#00C2FF] text-[#12151C] flex items-center justify-center text-xs font-extrabold">4</span>
+                        Percorso, Modalità Guida & Carico
+                    </h2>
+
+                    <!-- Tipologia Percorso -->
+                    <div>
+                        <label class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-2 block">Tipologia Percorso</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <label class="radio-pill cursor-pointer">
+                                <input type="radio" name="routeType" value="city" class="sr-only">
+                                <div class="p-2.5 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                    <div class="text-xs font-bold text-white">Città</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">~35 km/h</div>
+                                </div>
+                            </label>
+                            <label class="radio-pill cursor-pointer">
+                                <input type="radio" name="routeType" value="mixed" class="sr-only">
+                                <div class="p-2.5 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                    <div class="text-xs font-bold text-white">Mista</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">~65 km/h</div>
+                                </div>
+                            </label>
+                            <label class="radio-pill cursor-pointer">
+                                <input type="radio" name="routeType" value="highway" class="sr-only" checked>
+                                <div class="p-2.5 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                    <div class="text-xs font-bold text-white">Autostrada</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">~112 km/h</div>
+                                </div>
+                            </label>
+                            <label class="radio-pill cursor-pointer">
+                                <input type="radio" name="routeType" value="mountain" class="sr-only">
+                                <div class="p-2.5 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                    <div class="text-xs font-bold text-white">Montagna</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">~48 km/h</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Modalità Guida -->
+                        <div>
+                            <label class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-2 block">Modalità Guida</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="radio-pill cursor-pointer">
+                                    <input type="radio" name="driveMode" value="eco" class="sr-only">
+                                    <div class="p-2 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                        <div class="text-xs font-bold text-emerald-400">ECO</div>
+                                        <div class="text-[10px] text-slate-300">-6%</div>
+                                    </div>
+                                </label>
+                                <label class="radio-pill cursor-pointer">
+                                    <input type="radio" name="driveMode" value="normal" class="sr-only" checked>
+                                    <div class="p-2 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                        <div class="text-xs font-bold text-[#00C2FF]">NORMALE</div>
+                                        <div class="text-[10px] text-slate-300">Base</div>
+                                    </div>
+                                </label>
+                                <label class="radio-pill cursor-pointer">
+                                    <input type="radio" name="driveMode" value="sport" class="sr-only">
+                                    <div class="p-2 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                        <div class="text-xs font-bold text-rose-400">SPORT</div>
+                                        <div class="text-[10px] text-slate-300">+10%</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Carico Veicolo -->
+                        <div>
+                            <label class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-2 block">Carico Veicolo</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="radio-pill cursor-pointer">
+                                    <input type="radio" name="loadMode" value="1" class="sr-only" checked>
+                                    <div class="p-2 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                        <div class="text-xs font-bold text-white">1 Pers.</div>
+                                        <div class="text-[10px] text-slate-300">Solo guida</div>
+                                    </div>
+                                </label>
+                                <label class="radio-pill cursor-pointer">
+                                    <input type="radio" name="loadMode" value="2" class="sr-only">
+                                    <div class="p-2 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                        <div class="text-xs font-bold text-white">2 Pers.</div>
+                                        <div class="text-[10px] text-slate-300">+3%</div>
+                                    </div>
+                                </label>
+                                <label class="radio-pill cursor-pointer">
+                                    <input type="radio" name="loadMode" value="full" class="sr-only">
+                                    <div class="p-2 rounded-lg border border-[#3E485C] bg-[#222834] text-center transition">
+                                        <div class="text-xs font-bold text-white">Pieno</div>
+                                        <div class="text-[10px] text-slate-300">+8%</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. TARIFFE ENERGIA E CONFRONTO BENZINA -->
+                <section class="matte-card rounded-xl p-5">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2.5 mb-4">
+                        <span class="w-7 h-7 rounded-md bg-[#00C2FF] text-[#12151C] flex items-center justify-center text-xs font-extrabold">5</span>
+                        Tariffe Ricarica & Auto Benzina Equivalente
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Tariffe Elettrico -->
+                        <div class="matte-subcard p-4 rounded-xl space-y-3">
+                            <div class="text-xs font-bold text-[#00C2FF] uppercase tracking-wider">
+                                <i class="fa-solid fa-plug mr-1"></i> Prezzi Energia Elettrica
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <label for="homePrice" class="text-xs font-semibold text-slate-200">Ricarica Casa</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="homePrice" min="0" max="2" step="0.01" value="0.25" class="w-20 bg-[#12151C] text-right font-mono font-bold text-white rounded-lg px-2 py-1 text-sm border border-[#475569] focus:outline-none focus:border-[#00C2FF]">
+                                    <span class="text-xs font-semibold text-slate-300">€/kWh</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <label for="publicPrice" class="text-xs font-semibold text-slate-200">Colonnina Sosta</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="publicPrice" min="0" max="2" step="0.01" value="0.65" class="w-20 bg-[#12151C] text-right font-mono font-bold text-white rounded-lg px-2 py-1 text-sm border border-[#475569] focus:outline-none focus:border-[#00C2FF]">
+                                    <span class="text-xs font-semibold text-slate-300">€/kWh</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confronto Benzina -->
+                        <div class="matte-subcard p-4 rounded-xl space-y-3">
+                            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">
+                                <i class="fa-solid fa-gas-pump mr-1"></i> Confronto Auto Benzina
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <label for="gasPrice" class="text-xs font-semibold text-slate-200">Prezzo Benzina</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="gasPrice" min="0.5" max="4" step="0.01" value="1.78" class="w-20 bg-[#12151C] text-right font-mono font-bold text-white rounded-lg px-2 py-1 text-sm border border-[#475569] focus:outline-none focus:border-amber-400">
+                                    <span class="text-xs font-semibold text-slate-300">€/L</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <label for="gasEfficiency" class="text-xs font-semibold text-slate-200">Consumo Benzina</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="gasEfficiency" min="5" max="35" step="0.5" value="16.5" class="w-20 bg-[#12151C] text-right font-mono font-bold text-white rounded-lg px-2 py-1 text-sm border border-[#475569] focus:outline-none focus:border-amber-400">
+                                    <span class="text-xs font-semibold text-slate-300">km/L</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- COLONNA DESTRA: PIANO DI MARCIA TAPPA PER TAPPA & COSTI (6 cols on lg) -->
+            <div class="lg:col-span-6 space-y-5">
+
+                <!-- RIEPILOGO GENERALE VIAGGIO -->
+                <div class="matte-card rounded-xl p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#00C2FF]">
+                            <i class="fa-solid fa-route mr-1.5"></i> Riepilogo Prestazioni & Tempi
+                        </span>
+                        <div class="flex items-center gap-2 text-xs font-mono">
+                            <span id="driveDurationBadge" class="bg-[#222834] text-slate-200 px-2.5 py-1 rounded border border-[#3E485C]">
+                                Guida: 3h 45m
+                            </span>
+                            <span id="totalTripDurationBadge" class="bg-[#173446] text-[#00C2FF] font-bold px-2.5 py-1 rounded border border-[#00C2FF]/50">
+                                Totale: 4h 15m
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="matte-subcard p-3 rounded-lg">
+                            <div class="text-[11px] font-semibold text-slate-400 uppercase">Consumo Medio</div>
+                            <div class="mt-1 font-mono text-lg font-extrabold text-white">
+                                <span id="resConsumption">19.8</span> <span class="text-xs font-normal text-slate-300">kWh/100</span>
+                            </div>
+                        </div>
+                        <div class="matte-subcard p-3 rounded-lg">
+                            <div class="text-[11px] font-semibold text-slate-400 uppercase">Autonomia 100%</div>
+                            <div class="mt-1 font-mono text-lg font-extrabold text-emerald-400">
+                                <span id="resRealRange">218</span> <span class="text-xs font-normal text-slate-300">km</span>
+                            </div>
+                        </div>
+                        <div class="matte-subcard p-3 rounded-lg">
+                            <div class="text-[11px] font-semibold text-slate-400 uppercase">Numero Soste</div>
+                            <div class="mt-1 font-mono text-lg font-extrabold text-[#00C2FF]">
+                                <span id="resStopCount">1</span> <span class="text-xs font-normal text-slate-300">soste</span>
+                            </div>
+                        </div>
+                        <div class="matte-subcard p-3 rounded-lg">
+                            <div class="text-[11px] font-semibold text-slate-400 uppercase">Tempo Ricarica</div>
+                            <div class="mt-1 font-mono text-lg font-extrabold text-amber-400">
+                                <span id="resTotalChargeTime">28 min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROADBOOK / PIANO DETTAGLIATO SOSTE TAPPA PER TAPPA -->
+                <div class="matte-card rounded-xl p-5 border-2 border-[#3E485C]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#323A4A]">
+                        <div>
+                            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-charging-station text-[#00C2FF]"></i>
+                                Piano di Ricarica Tappa per Tappa
+                            </h3>
+                            <p class="text-xs text-slate-300 mt-0.5">Chilometro esatto di fermata, percentuali batteria, minuti di sosta e costi.</p>
+                        </div>
+                    </div>
+
+                    <!-- Banner di avviso se la distanza tra due soste supera l'autonomia fisica -->
+                    <div id="impossibleTripAlert" class="hidden mb-4 p-3.5 rounded-lg bg-[#381A22] border border-rose-500 text-rose-200 text-xs leading-relaxed">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-400 mr-1.5"></i>
+                        <strong>Attenzione:</strong> Con i parametri attuali (consumo elevato o soglia minima troppo alta), una singola tratta richiede più energia di quella disponibile tra la carica di ripartenza e la soglia minima. Riduci la soglia minima di fermata o aumenta la carica di ripartenza.
+                    </div>
+
+                    <!-- Contenitore Dinamico Tappe (Partenza -> Sosta 1 -> Sosta 2 -> Arrivo) -->
+                    <div id="itineraryTimeline" class="space-y-3.5">
+                        <!-- Generato dinamicamente via JS -->
+                    </div>
+                </div>
+
+                <!-- RIEPILOGO ECONOMICO COMPLETO (EV vs BENZINA) -->
+                <div class="matte-card rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-coins text-emerald-400"></i>
+                            Riepilogo Economico Completo
+                        </h3>
+                        <span id="costPer100KmBadge" class="text-xs font-mono font-bold text-[#00C2FF] bg-[#173446] px-2.5 py-1 rounded border border-[#00C2FF]/40">
+                            6,40 € / 100 km
+                        </span>
+                    </div>
+
+                    <!-- Tabella Righe Distinte Cromaticamente -->
+                    <div class="rounded-lg overflow-hidden border border-[#363F50] text-xs sm:text-sm mb-4">
+                        <div class="flex justify-between items-center px-3.5 py-2.5 bg-[#222834] border-b border-[#323A4A]">
+                            <span class="text-slate-200 font-medium">1. Energia consumata da carica iniziale (Casa)</span>
+                            <span id="rowHomeDetail" class="font-mono font-bold text-white">36.7 kWh • 9,18 €</span>
+                        </div>
+                        <div class="flex justify-between items-center px-3.5 py-2.5 bg-[#1D222D] border-b border-[#323A4A]">
+                            <span class="text-slate-200 font-medium">2. Totale ricariche alle colonnine lungo il viaggio</span>
+                            <span id="rowPublicDetail" class="font-mono font-bold text-[#00C2FF]">25.0 kWh • 16,25 €</span>
+                        </div>
+                        <div class="flex justify-between items-center px-3.5 py-3 bg-[#173446] border-b border-[#323A4A]">
+                            <span class="text-white font-bold">Costo Totale Viaggio Elettrico (BYD)</span>
+                            <span id="resEvCost" class="font-mono text-base font-extrabold text-[#00C2FF]">25,43 €</span>
+                        </div>
+                        <div class="flex justify-between items-center px-3.5 py-3 bg-[#2B241B]">
+                            <span class="text-amber-200 font-bold">Costo Equivalente Auto a Benzina (<span id="gasLitersInline">25.5 L</span>)</span>
+                            <span id="resGasCost" class="font-mono text-base font-extrabold text-amber-400">45,31 €</span>
+                        </div>
+                    </div>
+
+                    <!-- Riquadro Risparmio Netto -->
+                    <div id="savingsBox" class="p-4 rounded-xl bg-[#14332B] border-2 border-emerald-500 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider">Risparmio Netto con BYD Dolphin Surf</div>
+                            <div id="savingsPercentText" class="text-xs font-medium text-emerald-100 mt-0.5">-44% di spesa rispetto alla benzina</div>
+                        </div>
+                        <div class="text-right">
+                            <span id="resSavingsAmount" class="font-mono text-2xl font-extrabold text-emerald-400">+19,88 €</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODALE SPECIFICHE BYD DOLPHIN SURF COMFORT -->
+    <div id="specsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+        <div class="bg-[#1A1F29] border-2 border-[#3E485C] rounded-xl max-w-lg w-full p-6 relative">
+            <button onclick="toggleSpecsModal()" class="absolute top-4 right-4 text-slate-300 hover:text-white w-8 h-8 rounded-lg bg-[#222834] border border-[#3E485C] flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-lg bg-[#00C2FF] text-[#12151C] flex items-center justify-center">
+                    <i class="fa-solid fa-car-side text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-extrabold text-white">BYD Dolphin Surf Comfort</h3>
+                    <p class="text-xs text-slate-300">Parametri Tecnici e Curva di Ricarica LFP</p>
+                </div>
+            </div>
+            
+            <div class="rounded-lg overflow-hidden border border-[#363F50] text-xs sm:text-sm">
+                <div class="flex justify-between px-3.5 py-2.5 bg-[#222834] border-b border-[#323A4A]">
+                    <span class="text-slate-300">Batteria & Chimica</span>
+                    <span class="font-mono font-bold text-white">43.2 kWh BYD Blade (LFP)</span>
+                </div>
+                <div class="flex justify-between px-3.5 py-2.5 bg-[#1D222D] border-b border-[#323A4A]">
+                    <span class="text-slate-300">Autonomia WLTP Combinato</span>
+                    <span class="font-mono font-bold text-[#00C2FF]">~310 - 322 km</span>
+                </div>
+                <div class="flex justify-between px-3.5 py-2.5 bg-[#222834] border-b border-[#323A4A]">
+                    <span class="text-slate-300">Potenza Ricarica DC Max</span>
+                    <span class="font-mono font-bold text-emerald-400">65 kW (rallenta sopra l'80%)</span>
+                </div>
+                <div class="flex justify-between px-3.5 py-2.5 bg-[#1D222D] border-b border-[#323A4A]">
+                    <span class="text-slate-300">Potenza Ricarica AC</span>
+                    <span class="font-mono font-bold text-white">11 kW Trifase</span>
+                </div>
+                <div class="flex justify-between px-3.5 py-2.5 bg-[#222834]">
+                    <span class="text-slate-300">Gestione Termica</span>
+                    <span class="font-bold text-[#00C2FF]">Pompa di Calore di serie</span>
+                </div>
+            </div>
+
+            <div class="mt-5 flex justify-end">
+                <button onclick="toggleSpecsModal()" class="px-4 py-2 rounded-lg bg-[#00C2FF] hover:bg-[#38BDF8] text-[#12151C] font-bold text-sm transition">
+                    Chiudi Scheda
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOTORE DI CALCOLO VIAGGIO E PIANIFICAZIONE SOSTE -->
+    <script>
+        const els = {
+            distanceInput: document.getElementById('distanceInput'),
+            distanceSlider: document.getElementById('distanceSlider'),
+            batteryCapacity: document.getElementById('batteryCapacity'),
+            baseConsumption: document.getElementById('baseConsumption'),
+            startSocSlider: document.getElementById('startSocSlider'),
+            startSocDisplay: document.getElementById('startSocDisplay'),
+            startKwhDisplay: document.getElementById('startKwhDisplay'),
+            minStopSocInput: document.getElementById('minStopSocInput'),
+            chargerPowerSelect: document.getElementById('chargerPowerSelect'),
+            customTargetBox: document.getElementById('customTargetBox'),
+            customTargetSlider: document.getElementById('customTargetSlider'),
+            customTargetDisplay: document.getElementById('customTargetDisplay'),
+            tempSlider: document.getElementById('tempSlider'),
+            tempValueDisplay: document.getElementById('tempValueDisplay'),
+            tempBadge: document.getElementById('tempBadge'),
+            tempNote: document.getElementById('tempNote'),
+            hvacEcoKw: document.getElementById('hvacEcoKw'),
+            hvacComfortKw: document.getElementById('hvacComfortKw'),
+            homePrice: document.getElementById('homePrice'),
+            publicPrice: document.getElementById('publicPrice'),
+            gasPrice: document.getElementById('gasPrice'),
+            gasEfficiency: document.getElementById('gasEfficiency'),
+
+            // Outputs
+            driveDurationBadge: document.getElementById('driveDurationBadge'),
+            totalTripDurationBadge: document.getElementById('totalTripDurationBadge'),
+            resConsumption: document.getElementById('resConsumption'),
+            resRealRange: document.getElementById('resRealRange'),
+            resStopCount: document.getElementById('resStopCount'),
+            resTotalChargeTime: document.getElementById('resTotalChargeTime'),
+            impossibleTripAlert: document.getElementById('impossibleTripAlert'),
+            itineraryTimeline: document.getElementById('itineraryTimeline'),
+            costPer100KmBadge: document.getElementById('costPer100KmBadge'),
+            rowHomeDetail: document.getElementById('rowHomeDetail'),
+            rowPublicDetail: document.getElementById('rowPublicDetail'),
+            resEvCost: document.getElementById('resEvCost'),
+            gasLitersInline: document.getElementById('gasLitersInline'),
+            resGasCost: document.getElementById('resGasCost'),
+            savingsBox: document.getElementById('savingsBox'),
+            savingsPercentText: document.getElementById('savingsPercentText'),
+            resSavingsAmount: document.getElementById('resSavingsAmount')
+        };
+
+        const ROUTE_PROFILES = {
+            city:     { factor: 0.84, avgSpeed: 35, name: 'Città' },
+            mixed:    { factor: 1.00, avgSpeed: 65, name: 'Mista' },
+            highway:  { factor: 1.34, avgSpeed: 112, name: 'Autostrada' },
+            mountain: { factor: 1.24, avgSpeed: 48, name: 'Montagna' }
+        };
+
+        const DRIVE_MODES = { eco: 0.94, normal: 1.00, sport: 1.10 };
+        const LOAD_MODES = { '1': 1.00, '2': 1.03, 'full': 1.08 };
+
+        let lastGeneratedReport = '';
+
+        function getRadioValue(name) {
+            const el = document.querySelector(`input[name="${name}"]:checked`);
+            return el ? el.value : null;
+        }
+
+        function formatEuro(val) {
+            return val.toFixed(2).replace('.', ',') + ' €';
+        }
+
+        function formatDuration(hours) {
+            const totalMinutes = Math.round(hours * 60);
+            const h = Math.floor(totalMinutes / 60);
+            const m = totalMinutes % 60;
+            if (h === 0) return `${m} min`;
+            return `${h}h ${m < 10 ? '0' : ''}${m}m`;
+        }
+
+        /**
+         * Calcola realisticamente i minuti di ricarica per una batteria BYD Blade LFP (43.2 kWh)
+         * tenendo conto della potenza massima della colonnina e del rallentamento fisiologico sopra l'80% SoC.
+         */
+        function calculateLfpChargeMinutes(fromSoc, toSoc, capacityKwh, maxChargerKw) {
+            if (toSoc <= fromSoc) return 0;
+
+            // Limite caricatore interno AC della BYD Dolphin Surf (11 kW)
+            const effectiveMaxKw = maxChargerKw <= 22 ? Math.min(maxChargerKw, 11) : maxChargerKw;
+
+            // Suddividiamo la ricarica in 3 fasce di SoC: [0-80%], [80-90%], [90-100%]
+            const bands = [
+                { min: 0,  max: 80,  rateFactor: effectiveMaxKw > 22 ? 0.86 : 0.96 }, // Curva piatta LFP fino all'80%
+                { min: 80, max: 90,  rateFactor: effectiveMaxKw > 22 ? 0.45 : 0.90 }, // Primo rallentamento bilanciamento celle
+                { min: 90, max: 100, rateFactor: effectiveMaxKw > 22 ? 0.24 : 0.65 }  // Bilanciamento finale lento
+            ];
+
+            let totalHours = 0;
+            bands.forEach(band => {
+                const overlapStart = Math.max(fromSoc, band.min);
+                const overlapEnd = Math.min(toSoc, band.max);
+                if (overlapEnd > overlapStart) {
+                    const deltaSoc = overlapEnd - overlapStart;
+                    const kwhInBand = (deltaSoc / 100) * capacityKwh;
+                    const avgKwInBand = Math.max(3.5, effectiveMaxKw * band.rateFactor);
+                    totalHours += kwhInBand / avgKwInBand;
+                }
+            });
+
+            // Aggiunge 4 minuti fissi per manovra, avvio colonnina e scollegamento cavo
+            return Math.round(totalHours * 60) + 4;
+        }
+
+        function calculateTrip() {
+            // 1. Raccolta Input
+            const totalDistance = Math.max(5, parseFloat(els.distanceInput.value) || 0);
+            const capacity = Math.max(15, parseFloat(els.batteryCapacity.value) || 43.2);
+            const baseCons = Math.max(8, parseFloat(els.baseConsumption.value) || 14.8);
+            const startSoc = parseInt(els.startSocSlider.value, 10);
+            const minStopSoc = Math.min(60, Math.max(5, parseInt(els.minStopSocInput.value, 10) || 15));
+            const maxChargerKw = parseFloat(els.chargerPowerSelect.value) || 65;
+            const chargeStrategy = getRadioValue('chargeStrategy');
+            const customTargetSoc = parseInt(els.customTargetSlider.value, 10);
+
+            const temp = parseInt(els.tempSlider.value, 10);
+            const hvacMode = getRadioValue('hvacMode');
+            const routeType = getRadioValue('routeType');
+            const driveMode = getRadioValue('driveMode');
+            const loadMode = getRadioValue('loadMode');
+
+            const homePrice = Math.max(0, parseFloat(els.homePrice.value) || 0);
+            const publicPrice = Math.max(0, parseFloat(els.publicPrice.value) || 0);
+            const gasPrice = Math.max(0, parseFloat(els.gasPrice.value) || 0);
+            const gasEff = Math.max(1, parseFloat(els.gasEfficiency.value) || 16.5);
+
+            // Mostra/Nascondi slider target manuale
+            if (chargeStrategy === 'custom') {
+                els.customTargetBox.classList.remove('hidden');
+            } else {
+                els.customTargetBox.classList.add('hidden');
+            }
+            els.customTargetDisplay.textContent = `${customTargetSoc}%`;
+
+            // Aggiorna display partenza
+            const startKwh = (startSoc / 100) * capacity;
+            els.startSocDisplay.textContent = `${startSoc}%`;
+            els.startKwhDisplay.textContent = `${startKwh.toFixed(1)} kWh`;
+
+            // 2. Effetto Temperatura su Batteria LFP
+            let tempFactor = 1.0;
+            if (temp < 20) {
+                const deltaCold = 20 - temp;
+                tempFactor = 1 + (deltaCold * 0.0085) + (temp < 0 ? Math.abs(temp) * 0.005 : 0);
+            } else if (temp > 25) {
+                const deltaHot = temp - 25;
+                tempFactor = 1 + (deltaHot * 0.004);
+            }
+
+            els.tempValueDisplay.textContent = `${temp} °C`;
+            if (temp <= 2) {
+                els.tempBadge.textContent = 'Freddo Intenso';
+                els.tempBadge.className = 'px-2.5 py-1 rounded text-xs font-bold bg-[#172B4D] text-blue-300 border border-blue-500';
+                els.tempNote.textContent = 'Sottozero: maggiore resistenza interna LFP (+15/25%).';
+            } else if (temp < 13) {
+                els.tempBadge.textContent = 'Fresco';
+                els.tempBadge.className = 'px-2.5 py-1 rounded text-xs font-bold bg-[#173446] text-[#00C2FF] border border-[#00C2FF]';
+                els.tempNote.textContent = 'Clima fresco: pompa di calore attiva ad alta efficienza.';
+            } else if (temp <= 27) {
+                els.tempBadge.textContent = 'Ottimale';
+                els.tempBadge.className = 'px-2.5 py-1 rounded text-xs font-bold bg-[#14332B] text-emerald-400 border border-emerald-500';
+                els.tempNote.textContent = 'Temperatura ideale per batteria Blade LFP.';
+            } else {
+                els.tempBadge.textContent = 'Caldo / Afa';
+                els.tempBadge.className = 'px-2.5 py-1 rounded text-xs font-bold bg-[#382815] text-amber-400 border border-amber-500';
+                els.tempNote.textContent = 'Clima caldo: raffreddamento abitacolo e pacco batteria.';
+            }
+
+            // 3. Consumo Climatizzatore (kW)
+            const tempDiffCabin = Math.abs(21 - temp);
+            let ecoKw = 0.15;
+            let comfortKw = 0.35;
+            if (tempDiffCabin > 2) {
+                const isHeating = temp < 21;
+                const copFactor = isHeating ? 0.55 : 0.65;
+                ecoKw = Math.min(1.6, (tempDiffCabin * 0.065) * copFactor);
+                comfortKw = Math.min(3.2, (tempDiffCabin * 0.125) * (isHeating ? 0.75 : 0.85));
+            }
+            els.hvacEcoKw.textContent = `~${ecoKw.toFixed(1)} kW`;
+            els.hvacComfortKw.textContent = `~${comfortKw.toFixed(1)} kW`;
+
+            let activeHvacKw = 0;
+            if (hvacMode === 'eco') activeHvacKw = ecoKw;
+            if (hvacMode === 'comfort') activeHvacKw = comfortKw;
+
+            // 4. Consumo Reale Effettivo (kWh/100km)
+            const route = ROUTE_PROFILES[routeType];
+            const driveFactor = DRIVE_MODES[driveMode];
+            const loadFactor = LOAD_MODES[loadMode];
+
+            const drivingHours = totalDistance / route.avgSpeed;
+            const tractionConsPer100 = baseCons * route.factor * driveFactor * loadFactor * tempFactor;
+            const hvacConsPer100 = (activeHvacKw / route.avgSpeed) * 100;
+            const effectiveConsPer100 = tractionConsPer100 + hvacConsPer100;
+            const kwhPerKm = effectiveConsPer100 / 100;
+            const realFullRangeKm = Math.round(capacity / kwhPerKm);
+
+            els.resConsumption.textContent = effectiveConsPer100.toFixed(1);
+            els.resRealRange.textContent = realFullRangeKm;
+
+            // 5. ALGORITMO DI SIMULAZIONE MULTI-SOSTA TAPPA PER TAPPA
+            let currentKm = 0;
+            let currentSoc = startSoc;
+            let stops = [];
+            let impossibleLeg = false;
+            let safetyLoopCounter = 0;
+
+            while (currentKm < totalDistance && safetyLoopCounter < 15) {
+                safetyLoopCounter++;
+                const remainingKmToDest = totalDistance - currentKm;
+                const energyNeededToDest = remainingKmToDest * kwhPerKm;
+                const socNeededToDest = (energyNeededToDest / capacity) * 100;
+
+                // Se possiamo arrivare direttamente a destinazione restando >= minStopSoc (o > 2% se già partiti bassi)
+                const safeArrivalThreshold = (stops.length === 0 && startSoc <= minStopSoc) ? 2 : minStopSoc;
+
+                if (currentSoc - socNeededToDest >= safeArrivalThreshold) {
+                    // Arriviamo direttamente a destinazione!
+                    break;
+                }
+
+                // Altrimenti dobbiamo fermarci prima di scendere sotto minStopSoc
+                let usableSocBeforeStop = currentSoc - minStopSoc;
+
+                // Caso limite: l'utente parte già sotto la soglia minima impostata
+                if (usableSocBeforeStop <= 2) {
+                    if (currentSoc > 3) {
+                        usableSocBeforeStop = currentSoc - 3; // Ricarica immediata quasi alla partenza
+                    } else {
+                        impossibleLeg = true;
+                        break;
+                    }
+                }
+
+                const maxKmReachable = (usableSocBeforeStop / 100) * capacity / kwhPerKm;
+
+                // Se anche partendo carichi non riusciamo a fare almeno 15 km
+                if (maxKmReachable < 10 && stops.length > 0) {
+                    impossibleLeg = true;
+                    break;
+                }
+
+                const stopKm = Math.min(totalDistance - 5, currentKm + maxKmReachable);
+                const legDistance = stopKm - currentKm;
+                const legSocUsed = ((legDistance * kwhPerKm) / capacity) * 100;
+                const arrivalAtStopSoc = Math.max(1, currentSoc - legSocUsed);
+                const remainingAfterStopKm = totalDistance - stopKm;
+
+                // Calcoliamo a che % ricaricare alla colonnina
+                const energyRemainingToDest = remainingAfterStopKm * kwhPerKm;
+                const socNeededAfterStop = ((energyRemainingToDest / capacity) * 100) + minStopSoc;
+
+                let departureFromStopSoc = 80;
+                if (chargeStrategy === 'optimal') {
+                    // Ricarica esattamente quanto basta per arrivare a destinazione con minStopSoc (fino a max 95% se tappa lunga, altrimenti 80% per tappe intermedie)
+                    if (socNeededAfterStop <= 82) {
+                        departureFromStopSoc = Math.ceil(socNeededAfterStop);
+                    } else if (socNeededAfterStop <= 95) {
+                        departureFromStopSoc = Math.ceil(socNeededAfterStop);
+                    } else {
+                        // Serviranno altre soste dopo questa: ricarica fino all'80% (punto ottimale curva Fast)
+                        departureFromStopSoc = 80;
+                    }
+                } else if (chargeStrategy === '80') {
+                    departureFromStopSoc = 80;
+                } else {
+                    departureFromStopSoc = customTargetSoc;
+                }
+
+                // Assicuriamoci che la carica di ripartenza sia superiore a quella di arrivo
+                if (departureFromStopSoc <= arrivalAtStopSoc + 3) {
+                    departureFromStopSoc = Math.min(100, Math.ceil(arrivalAtStopSoc + 15));
+                }
+
+                const addedSoc = departureFromStopSoc - arrivalAtStopSoc;
+                const addedKwh = (addedSoc / 100) * capacity;
+                const stopDurationMin = calculateLfpChargeMinutes(arrivalAtStopSoc, departureFromStopSoc, capacity, maxChargerKw);
+                const stopCost = addedKwh * publicPrice;
+
+                stops.push({
+                    stopNumber: stops.length + 1,
+                    kmFromStart: Math.round(stopKm),
+                    kmRemaining: Math.round(remainingAfterStopKm),
+                    arrivalSoc: Math.round(arrivalAtStopSoc),
+                    arrivalKwh: ((arrivalAtStopSoc / 100) * capacity).toFixed(1),
+                    departureSoc: Math.round(departureFromStopSoc),
+                    departureKwh: ((departureFromStopSoc / 100) * capacity).toFixed(1),
+                    addedSoc: Math.round(addedSoc),
+                    addedKwh: addedKwh,
+                    durationMin: stopDurationMin,
+                    cost: stopCost
+                });
+
+                currentKm = stopKm;
+                currentSoc = departureFromStopSoc;
+            }
+
+            // Calcolo arrivo finale dopo l'ultima sosta (o dalla partenza se 0 soste)
+            const finalLegKm = totalDistance - currentKm;
+            const finalLegSocUsed = ((finalLegKm * kwhPerKm) / capacity) * 100;
+            const finalArrivalSoc = currentSoc - finalLegSocUsed;
+            const finalArrivalKwh = Math.max(0, (finalArrivalSoc / 100) * capacity);
+
+            if (finalArrivalSoc < 0) {
+                impossibleLeg = true;
+            }
+
+            // Mostra o nascondi alert tratta impossibile
+            if (impossibleLeg) {
+                els.impossibleTripAlert.classList.remove('hidden');
+            } else {
+                els.impossibleTripAlert.classList.add('hidden');
+            }
+
+            // 6. RENDERING TIMELINE TAPPA PER TAPPA
+            renderItinerary(totalDistance, startSoc, startKwh, stops, finalArrivalSoc, finalArrivalKwh, minStopSoc, maxChargerKw);
+
+            // 7. AGGIORNAMENTO RIEPILOGO TEMPI E COSTI
+            const totalChargeMinutes = stops.reduce((acc, s) => acc + s.durationMin, 0);
+            const totalTripHours = drivingHours + (totalChargeMinutes / 60);
+
+            els.driveDurationBadge.textContent = `Guida: ${formatDuration(drivingHours)}`;
+            els.totalTripDurationBadge.textContent = `Totale: ${formatDuration(totalTripHours)}`;
+            els.resStopCount.textContent = stops.length;
+            els.resTotalChargeTime.textContent = totalChargeMinutes > 0 ? formatDuration(totalChargeMinutes / 60) : '0 min';
+
+            // Calcolo Economico Dettagliato
+            const totalTripEnergyKwh = totalDistance * kwhPerKm;
+            const totalPublicKwh = stops.reduce((acc, s) => acc + s.addedKwh, 0);
+            const totalPublicCost = stops.reduce((acc, s) => acc + s.cost, 0);
+
+            // Energia effettivamente consumata dalla batteria iniziale di casa
+            // (StartKwh - FinalKwh + TotalPublicKwh = TotalTripEnergyKwh => StartKwh - FinalKwh = energia netta prelevata dal pacco iniziale)
+            const netHomeEnergyConsumed = Math.max(0, totalTripEnergyKwh - totalPublicKwh);
+            const homeEnergyCost = netHomeEnergyConsumed * homePrice;
+            const totalEvCost = homeEnergyCost + totalPublicCost;
+            const costPer100Km = (totalEvCost / totalDistance) * 100;
+
+            // Benzina equivalente
+            const litersNeeded = totalDistance / gasEff;
+            const totalGasCost = litersNeeded * gasPrice;
+            const savings = totalGasCost - totalEvCost;
+            const savingsPct = totalGasCost > 0 ? Math.round((savings / totalGasCost) * 100) : 0;
+
+            els.rowHomeDetail.textContent = `${netHomeEnergyConsumed.toFixed(1)} kWh • ${formatEuro(homeEnergyCost)}`;
+            els.rowPublicDetail.textContent = `${totalPublicKwh.toFixed(1)} kWh • ${formatEuro(totalPublicCost)}`;
+            els.resEvCost.textContent = formatEuro(totalEvCost);
+            els.gasLitersInline.textContent = `${litersNeeded.toFixed(1)} L`;
+            els.resGasCost.textContent = formatEuro(totalGasCost);
+            els.costPer100KmBadge.textContent = `${formatEuro(costPer100Km)} / 100 km`;
+
+            if (savings >= 0) {
+                els.savingsBox.className = 'p-4 rounded-xl bg-[#14332B] border-2 border-emerald-500 flex items-center justify-between';
+                els.resSavingsAmount.className = 'font-mono text-2xl font-extrabold text-emerald-400';
+                els.resSavingsAmount.textContent = `+${formatEuro(savings)}`;
+                els.savingsPercentText.textContent = `-${savingsPct}% di spesa rispetto alla benzina`;
+            } else {
+                els.savingsBox.className = 'p-4 rounded-xl bg-[#381A22] border-2 border-rose-500 flex items-center justify-between';
+                els.resSavingsAmount.className = 'font-mono text-2xl font-extrabold text-rose-400';
+                els.resSavingsAmount.textContent = formatEuro(savings);
+                els.savingsPercentText.textContent = `Tariffa colonnina più cara della benzina`;
+            }
+
+            // Salva report testuale per pulsante Copia
+            buildTextReport(totalDistance, route.name, temp, effectiveConsPer100, startSoc, stops, finalArrivalSoc, totalEvCost, totalGasCost, savings);
+        }
+
+        function renderItinerary(totalDistance, startSoc, startKwh, stops, finalArrivalSoc, finalArrivalKwh, minStopSoc, maxChargerKw) {
+            let html = '';
+
+            // TAPPA 0: PARTENZA
+            html += `
+            <div class="p-3.5 rounded-xl bg-[#222834] border-l-4 border-emerald-500 border-y border-r border-[#363F50]">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2 py-0.5 rounded bg-emerald-500 text-[#12151C] font-extrabold text-xs">KM 0</span>
+                        <span class="font-bold text-white text-sm">Partenza Viaggio</span>
+                    </div>
+                    <div class="font-mono text-sm font-extrabold text-emerald-400">
+                        Carica Partenza: ${startSoc}% <span class="text-xs font-normal text-slate-300">(${startKwh.toFixed(1)} kWh)</span>
+                    </div>
+                </div>
+            </div>`;
+
+            // TAPPE INTERMEDIE: SOSTE DI RICARICA
+            stops.forEach(stop => {
+                html += `
+                <div class="p-4 rounded-xl bg-[#162936] border-l-4 border-[#00C2FF] border-y border-r border-[#2B536E]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#26465C]">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded bg-[#00C2FF] text-[#12151C] font-mono font-extrabold text-xs">
+                                SOSTA ${stop.stopNumber} • AL KM ${stop.kmFromStart}
+                            </span>
+                            <span class="text-xs text-slate-300 font-medium">(mancano ${stop.kmRemaining} km)</span>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-amber-300 bg-[#2C2418] px-2.5 py-1 rounded border border-amber-600/60">
+                            <i class="fa-regular fa-clock mr-1"></i> Sosta: ${stop.durationMin} min (${maxChargerKw <= 22 ? Math.min(maxChargerKw, 11) : maxChargerKw} kW)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                        <div class="bg-[#12151C] p-2.5 rounded-lg border border-[#2C3A4A]">
+                            <div class="text-slate-400 font-semibold">Arrivo Colonnina</div>
+                            <div class="font-mono text-base font-extrabold text-amber-400 mt-0.5">${stop.arrivalSoc}%</div>
+                            <div class="font-mono text-[11px] text-slate-300">${stop.arrivalKwh} kWh</div>
+                        </div>
+                        <div class="bg-[#12151C] p-2.5 rounded-lg border border-[#2C3A4A]">
+                            <div class="text-slate-400 font-semibold">Carica Ripartenza</div>
+                            <div class="font-mono text-base font-extrabold text-emerald-400 mt-0.5">${stop.departureSoc}%</div>
+                            <div class="font-mono text-[11px] text-slate-300">${stop.departureKwh} kWh</div>
+                        </div>
+                        <div class="bg-[#12151C] p-2.5 rounded-lg border border-[#2C3A4A]">
+                            <div class="text-slate-400 font-semibold">Energia Imbarcata</div>
+                            <div class="font-mono text-base font-extrabold text-[#00C2FF] mt-0.5">+${stop.addedSoc}%</div>
+                            <div class="font-mono text-[11px] text-slate-300">+${stop.addedKwh.toFixed(1)} kWh</div>
+                        </div>
+                        <div class="bg-[#12151C] p-2.5 rounded-lg border border-[#2C3A4A]">
+                            <div class="text-slate-400 font-semibold">Costo Sosta</div>
+                            <div class="font-mono text-base font-extrabold text-white mt-0.5">${formatEuro(stop.cost)}</div>
+                            <div class="font-mono text-[11px] text-slate-300">Colonnina</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            // TAPPA FINALE: ARRIVO A DESTINAZIONE
+            const roundedFinalSoc = Math.round(finalArrivalSoc);
+            let arrivalBorder = 'border-emerald-500';
+            let arrivalTextCol = 'text-emerald-400';
+            let statusNote = stops.length === 0 ? 'Arrivo diretto senza alcuna sosta!' : 'Arrivo a destinazione in sicurezza.';
+
+            if (roundedFinalSoc < 0) {
+                arrivalBorder = 'border-rose-500';
+                arrivalTextCol = 'text-rose-400';
+                statusNote = 'Batteria esaurita prima dell’arrivo!';
+            } else if (roundedFinalSoc < minStopSoc) {
+                arrivalBorder = 'border-amber-500';
+                arrivalTextCol = 'text-amber-400';
+                statusNote = `Sotto la soglia di sicurezza (${minStopSoc}%).`;
+            }
+
+            html += `
+            <div class="p-3.5 rounded-xl bg-[#222834] border-l-4 ${arrivalBorder} border-y border-r border-[#363F50]">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2 py-0.5 rounded bg-slate-200 text-[#12151C] font-extrabold text-xs">KM ${totalDistance}</span>
+                            <span class="font-bold text-white text-sm">Arrivo a Destinazione</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">${statusNote}</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-mono text-base font-extrabold ${arrivalTextCol}">
+                            Batteria Arrivo: ${roundedFinalSoc}%
+                        </div>
+                        <div class="font-mono text-xs text-slate-300">${finalArrivalKwh.toFixed(1)} kWh residui</div>
+                    </div>
+                </div>
+            </div>`;
+
+            els.itineraryTimeline.innerHTML = html;
+        }
+
+        function buildTextReport(dist, routeName, temp, cons, startSoc, stops, finalSoc, evCost, gasCost, savings) {
+            let stopsText = stops.length === 0
+                ? '• Nessuna sosta necessaria (viaggio diretto)\n'
+                : stops.map(s => `• Sosta ${s.stopNumber} al Km ${s.kmFromStart}: arrivo ${s.arrivalSoc}% -> ripartenza ${s.departureSoc}% (${s.durationMin} min, ${formatEuro(s.cost)})`).join('\n') + '\n';
+
+            lastGeneratedReport =
+`PIANO VIAGGIO BYD DOLPHIN SURF COMFORT (43.2 kWh)
+• Distanza: ${dist} km | Percorso: ${routeName} | Temp: ${temp}°C
+• Consumo stimato: ${cons.toFixed(1)} kWh/100km
+• Partenza: ${startSoc}%
+${stopsText}• Arrivo previsto: ${Math.round(finalSoc)}%
+• Costo Totale Elettrico: ${formatEuro(evCost)} vs Benzina: ${formatEuro(gasCost)}
+• Risparmio Netto: ${formatEuro(savings)}`;
+        }
+
+        // Sincronizzazione Slider & Input Distanza
+        els.distanceSlider.addEventListener('input', (e) => {
+            els.distanceInput.value = e.target.value;
+            calculateTrip();
+        });
+        els.distanceInput.addEventListener('input', (e) => {
+            const val = Math.min(2000, Math.max(1, parseFloat(e.target.value) || 1));
+            els.distanceSlider.value = Math.min(1200, val);
+            calculateTrip();
+        });
+
+        const interactiveInputs = [
+            els.batteryCapacity, els.baseConsumption, els.startSocSlider,
+            els.minStopSocInput, els.chargerPowerSelect, els.customTargetSlider,
+            els.tempSlider, els.homePrice, els.publicPrice, els.gasPrice, els.gasEfficiency
+        ];
+
+        interactiveInputs.forEach(input => input.addEventListener('input', calculateTrip));
+        document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', calculateTrip));
+
+        function toggleSpecsModal() {
+            const modal = document.getElementById('specsModal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        let toastTimeout;
+        function showToast(msg, iconClass = 'fa-circle-check text-[#00C2FF]') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').className = `fa-solid ${iconClass} text-lg`;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        function copySummary() {
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = lastGeneratedReport;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Piano di ricarica copiato negli appunti!', 'fa-clipboard-check text-emerald-400');
+            } catch (err) {
+                showToast('Impossibile copiare il report.', 'fa-circle-xmark text-rose-400');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        function resetDefaults() {
+            els.distanceInput.value = 420;
+            els.distanceSlider.value = 420;
+            els.batteryCapacity.value = 43.2;
+            els.baseConsumption.value = 14.8;
+            els.startSocSlider.value = 100;
+            els.minStopSocInput.value = 15;
+            els.chargerPowerSelect.value = '65';
+            document.querySelector('input[name="chargeStrategy"][value="optimal"]').checked = true;
+            els.customTargetSlider.value = 85;
+            els.tempSlider.value = 18;
+            document.querySelector('input[name="hvacMode"][value="eco"]').checked = true;
+            document.querySelector('input[name="routeType"][value="highway"]').checked = true;
+            document.querySelector('input[name="driveMode"][value="normal"]').checked = true;
+            document.querySelector('input[name="loadMode"][value="1"]').checked = true;
+            els.homePrice.value = 0.25;
+            els.publicPrice.value = 0.65;
+            els.gasPrice.value = 1.78;
+            els.gasEfficiency.value = 16.5;
+
+            calculateTrip();
+            showToast('Parametri ripristinati.', 'fa-rotate-left text-[#00C2FF]');
+        }
+
+        window.addEventListener('DOMContentLoaded', calculateTrip);
+    </script>
+</body>
+</html>

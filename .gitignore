@@ -1,0 +1,11 @@
+# Sorgenti originali: soltanto locali
+originali/
+
+# File generati dai programmi
+simulatore_bolletta_plenitude.html
+bolletta_plenitude_*.json
+calcolo_*.txt
+piano_ammortamento*.csv
+
+# File di sistema
+.DS_Store

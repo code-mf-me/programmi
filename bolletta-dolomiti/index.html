@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dolomiti Energia — Calcolo Bollette Luce</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #dce3ec;
+      color: #0f172a;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-window {
+      width: 100%;
+      max-width: 1140px;
+      background-color: #f4f6f9;
+      border: 2px solid #1b365d;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .titlebar {
+      background-color: #1b365d;
+      color: #ffffff;
+      padding: 13px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .titlebar h1 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .contract-tag {
+      background-color: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      background-color: #e2e8f0;
+      border-bottom: 1px solid #94a3b8;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mese-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .input-mese {
+      width: 220px;
+      max-width: 100%;
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1.5px solid #64748b;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-size: 0.88rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .input-mese:focus {
+      border-color: #1b365d;
+      background-color: #fffbeb;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 5px;
+      border: 1px solid #94a3b8;
+      background-color: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .btn-action:hover {
+      background-color: #f1f5f9;
+    }
+
+    .btn-load {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+      color: #0c4a6e;
+    }
+
+    .btn-load:hover {
+      background-color: #bae6fd;
+    }
+
+    .btn-save {
+      background-color: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    .btn-save:hover {
+      background-color: #115e59;
+    }
+
+    .btn-print {
+      background-color: #1b365d;
+      border-color: #1b365d;
+      color: #ffffff;
+    }
+
+    .btn-print:hover {
+      background-color: #27497a;
+    }
+
+    .workspace {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-box {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #f4f6f9;
+    }
+
+    .section-title {
+      font-size: 0.79rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .title-green { color: #064e3b; }
+    .title-teal  { color: #115e59; }
+    .title-amber { color: #78350f; }
+    .title-blue  { color: #0c4a6e; }
+    .title-purp  { color: #4c1d95; }
+
+    .period-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .period-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toggle-btn {
+      padding: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 2px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #475569;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background-color: #d1fae5;
+      border-color: #059669;
+      color: #064e3b;
+    }
+
+    .canone-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .canone-box.checked {
+      background-color: #d1fae5;
+      border-color: #059669;
+      color: #064e3b;
+    }
+
+    .canone-box input {
+      width: 17px;
+      height: 17px;
+      accent-color: #059669;
+      cursor: pointer;
+    }
+
+    .meter-squares {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .meter-squares {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meter-card {
+      border-radius: 7px;
+      padding: 10px;
+      border: 1.5px solid #99f6e4;
+      background-color: #f0fdfa;
+    }
+
+    .meter-card.curr {
+      border-color: #5eead4;
+      background-color: #e6fffa;
+    }
+
+    .meter-card-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #115e59;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fasce-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .fascia-cell label {
+      display: block;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #0f766e;
+      margin-bottom: 3px;
+    }
+
+    .input-fascia {
+      width: 100%;
+      padding: 6px 5px;
+      text-align: center;
+      border-radius: 5px;
+      border: 1.5px solid #0d9488;
+      background-color: #ffffff;
+      color: #134e4a;
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .input-fascia:focus {
+      background-color: #ccfbf1;
+      border-color: #0f766e;
+    }
+
+    .strip-teal {
+      background-color: #f0fdfa;
+      border: 1px dashed #0d9488;
+      color: #115e59;
+    }
+
+    .kwh-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .kwh-grid.two-cols {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .params-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .params-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .params-grid-3, .params-grid-2, .kwh-grid.two-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .field label small {
+      font-weight: 600;
+      opacity: 0.75;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input-kwh {
+      background-color: #fef3c7;
+      border: 2px solid #d97706;
+      color: #78350f;
+      font-size: 1.3rem !important;
+      padding: 8px 12px !important;
+    }
+
+    .input-var {
+      background-color: #e0f2fe;
+      border: 1.5px solid #0284c7;
+      color: #0c4a6e;
+    }
+
+    .input-fix {
+      background-color: #ede9fe;
+      border: 1.5px solid #6d28d9;
+      color: #4c1d95;
+    }
+
+    .subtotal-strip {
+      margin-top: 8px;
+      padding: 6px 11px;
+      border-radius: 5px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .strip-amber {
+      background-color: #fffbeb;
+      border: 1px dashed #d97706;
+      color: #78350f;
+    }
+
+    .strip-blue {
+      background-color: #f0f9ff;
+      border: 1px dashed #0284c7;
+      color: #0c4a6e;
+    }
+
+    .strip-purp {
+      background-color: #f5f3ff;
+      border: 1px dashed #6d28d9;
+      color: #4c1d95;
+    }
+
+    .receipt-panel {
+      background-color: #eef2ec;
+      border: 1px solid #b8c2b4;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .receipt-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #1b365d;
+      border-bottom: 2px solid #9fb0a0;
+      padding-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .saldo-card {
+      background-color: #233040;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 14px 16px;
+      border-left: 6px solid #e5b84b;
+    }
+
+    .saldo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .saldo-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .saldo-kwh-badge {
+      background-color: rgba(229, 184, 75, 0.18);
+      border: 1px solid rgba(229, 184, 75, 0.5);
+      color: #e5b84b;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .saldo-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #e5b84b;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .saldo-metrics {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .saldo-metrics strong {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .receipt-group {
+      background-color: #f8faf7;
+      border-radius: 7px;
+      padding: 10px 12px;
+      border: 1px solid #c5cfc1;
+    }
+
+    .group-var { border-left: 4px solid #0284c7; }
+    .group-fix { border-left: 4px solid #6d28d9; }
+    .group-tax { border-left: 4px solid #059669; }
+
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .group-var .group-header { color: #0c4a6e; }
+    .group-fix .group-header { color: #4c1d95; }
+    .group-tax .group-header { color: #064e3b; }
+
+    .r-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      font-size: 0.86rem;
+    }
+
+    .r-row .r-label {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .r-row .r-formula {
+      display: block;
+      font-size: 0.73rem;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .r-row .r-val {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      margin-left: 10px;
+    }
+
+    .r-subtotal {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .group-var .r-subtotal { color: #0c4a6e; }
+    .group-fix .r-subtotal { color: #4c1d95; }
+    .group-tax .r-subtotal { color: #0f172a; }
+
+    .co2-strip {
+      background-color: #e4efe6;
+      border: 1px solid #b5cab8;
+      color: #234935;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff;
+        padding: 0;
+      }
+      .app-window {
+        border: 1px solid #94a3b8;
+        max-width: 100%;
+        border-radius: 0;
+      }
+      .btn-group {
+        display: none !important;
+      }
+      .input-mese {
+        border: none;
+        background-color: transparent;
+        padding: 2px 4px;
+        width: auto;
+      }
+      .titlebar, .receipt-panel, .receipt-group, .meter-card, .input-kwh, .input-var, .input-fix, .toggle-btn.active, .canone-box.checked, .saldo-card {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-window">
+  <div class="titlebar">
+    <h1>DOLOMITI ENERGIA — CALCOLO BOLLETTE LUCE</h1>
+    <span class="contract-tag">POD IT001E19191693 • 230V • Dolomiti Fisso Luce 36 Web</span>
+  </div>
+
+  <div class="topbar-actions">
+    <div class="mese-box">
+      <label for="meseRiferimento">Mese / Bolletta:</label>
+      <input type="text" id="meseRiferimento" class="input-mese" value="" placeholder="Scrivi il mese...">
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn-action" onclick="azzeraKwh()">Azzera kWh</button>
+      <button type="button" class="btn-action" onclick="ripristina()">Ripristina Valori Ott 2026</button>
+      <button type="button" class="btn-action btn-load" onclick="apriCaricaFile()">Carica File</button>
+      <button type="button" class="btn-action btn-save" onclick="salvaFile()">Salva File</button>
+      <button type="button" class="btn-action btn-print" onclick="window.print()">Stampa / Salva PDF</button>
+      <input type="file" id="fileInput" accept=".txt,.json,.csv" style="display: none;" onchange="caricaFile(event)">
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- COLONNA SINISTRA -->
+    <div>
+      <div class="section-box">
+        <div class="section-header">
+          <span class="section-title title-green">1. Durata e Canone</span>
+          <span style="font-size: 0.74rem; font-weight: 700; color: #059669;">PERIODO</span>
+        </div>
+        <div class="period-row">
+          <button type="button" id="btn1Mese" class="toggle-btn active" onclick="impostaMesi(1)">1 MESE</button>
+          <button type="button" id="btn2Mesi" class="toggle-btn" onclick="impostaMesi(2)">2 MESI</button>
+          <label class="canone-box checked" id="boxCanone" for="canoneTv">
+            <span>Canone TV (9 €/m)</span>
+            <input type="checkbox" id="canoneTv" checked onchange="aggiornaCanone(); calcola();">
+          </label>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-header">
+          <span class="section-title title-teal">Letture Contatore (Fasce F1 - F2 - F3)</span>
+          <span style="font-size: 0.74rem; font-weight: 700; color: #0d9488;">DIFFERENZA AUTOMATICA</span>
+        </div>
+        <div class="meter-squares">
+          <div class="meter-card">
+            <div class="meter-card-title">
+              <span>Mese Precedente</span>
+              <span>Lettura Iniziale</span>
+            </div>
+            <div class="fasce-3">
+              <div class="fascia-cell">
+                <label for="precF1">F1</label>
+                <input type="number" id="precF1" class="input-fascia" value="5234" step="any" min="0" oninput="calcolaDaLetture()">
+              </div>
+              <div class="fascia-cell">
+                <label for="precF2">F2</label>
+                <input type="number" id="precF2" class="input-fascia" value="4179" step="any" min="0" oninput="calcolaDaLetture()">
+              </div>
+              <div class="fascia-cell">
+                <label for="precF3">F3</label>
+                <input type="number" id="precF3" class="input-fascia" value="7349" step="any" min="0" oninput="calcolaDaLetture()">
+              </div>
+            </div>
+          </div>
+
+          <div class="meter-card curr">
+            <div class="meter-card-title">
+              <span>Mese in Corso</span>
+              <span>Lettura Attuale</span>
+            </div>
+            <div class="fasce-3">
+              <div class="fascia-cell">
+                <label for="corrF1">F1</label>
+                <input type="number" id="corrF1" class="input-fascia" value="5243" step="any" min="0" oninput="calcolaDaLetture()">
+              </div>
+              <div class="fascia-cell">
+                <label for="corrF2">F2</label>
+                <input type="number" id="corrF2" class="input-fascia" value="4195" step="any" min="0" oninput="calcolaDaLetture()">
+              </div>
+              <div class="fascia-cell">
+                <label for="corrF3">F3</label>
+                <input type="number" id="corrF3" class="input-fascia" value="7398" step="any" min="0" oninput="calcolaDaLetture()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subtotal-strip strip-teal">
+          <span id="dettaglioFasceLabel">Differenza: F1 = 9 kWh • F2 = 16 kWh • F3 = 49 kWh</span>
+          <span id="totaleLettureLabel">Totale: 74 kWh</span>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-header">
+          <span class="section-title title-amber">2. Consumi in kWh</span>
+          <span style="font-size: 0.74rem; font-weight: 700; color: #d97706;">CALCOLATO DA LETTURE O MANUALE</span>
+        </div>
+        <div class="kwh-grid" id="kwhContainer">
+          <div class="field">
+            <label for="kwh1" style="color: #78350f;">
+              <span id="lblKwh1">Consumo Mese</span>
+              <small>kWh</small>
+            </label>
+            <input type="number" id="kwh1" class="input-kwh" value="74" step="any" min="0" oninput="calcola()">
+          </div>
+          <div class="field" id="boxKwh2" style="display: none;">
+            <label for="kwh2" style="color: #78350f;">
+              <span>Consumo 2° Mese</span>
+              <small>kWh</small>
+            </label>
+            <input type="number" id="kwh2" class="input-kwh" value="0" step="any" min="0" oninput="calcola()">
+          </div>
+        </div>
+        <div class="subtotal-strip strip-amber" id="barTotaleKwh" style="display: none;">
+          <span>Totale kWh Periodo:</span>
+          <span id="sommaKwhLabel">74 kWh</span>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-header">
+          <span class="section-title title-blue">3. Voci al kWh (€/kWh)</span>
+          <span style="font-size: 0.74rem; font-weight: 700; color: #0284c7;">DETTAGLIO VARIABILE</span>
+        </div>
+        <div class="params-grid-3">
+          <div class="field">
+            <label for="pEnergia" style="color: #0c4a6e;"><span>Energia (Base+Perd.)</span><small>€/kWh</small></label>
+            <input type="number" id="pEnergia" class="input-var" value="0.128997" step="0.000001" oninput="calcola()">
+          </div>
+          <div class="field">
+            <label for="pDisp" style="color: #0c4a6e;"><span>Dispacciamento</span><small>€/kWh</small></label>
+            <input type="number" id="pDisp" class="input-var" value="0.014642" step="0.000001" oninput="calcola()">
+          </div>
+          <div class="field">
+            <label for="pReteKwh" style="color: #0c4a6e;"><span>Quota Rete</span><small>€/kWh</small></label>
+            <input type="number" id="pReteKwh" class="input-var" value="0.014730" step="0.000001" oninput="calcola()">
+          </div>
+          <div class="field">
+            <label for="pAsos" style="color: #0c4a6e;"><span>Oneri ASOS</span><small>€/kWh</small></label>
+            <input type="number" id="pAsos" class="input-var" value="0.031515" step="0.000001" oninput="calcola()">
+          </div>
+          <div class="field">
+            <label for="pArim" style="color: #0c4a6e;"><span>Oneri ARIM</span><small>€/kWh</small></label>
+            <input type="number" id="pArim" class="input-var" value="0.001638" step="0.000001" oninput="calcola()">
+          </div>
+          <div class="field">
+            <label for="pAccisa" style="color: #0c4a6e;"><span>Accisa</span><small>€/kWh</small></label>
+            <input type="number" id="pAccisa" class="input-var" value="0.022700" step="0.000001" oninput="calcola()">
+          </div>
+        </div>
+        <div class="subtotal-strip strip-blue">
+          <span>Totale Tariffa Variabile:</span>
+          <span id="totTariffaVar">0,214222 €/kWh</span>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-header">
+          <span class="section-title title-purp">4. Quote Fisse, Potenza e IVA</span>
+          <span style="font-size: 0.74rem; font-weight: 700; color: #6d28d9;">DETTAGLIO FISSO</span>
+        </div>
+        <div class="params-grid-3">
+          <div class="field">
+            <label for="fEnergia" style="color: #4c1d95;"><span>Quota Fissa Energia</span><small>€/mese</small></label>
+            <input type="number" id="fEnergia" class="input-fix" value="6.00" step="0.01" oninput="calcola()">
+          </div>
+          <div class="field">
+            <label for="fRete" style="color: #4c1d95;"><span>Quota Fissa Rete</span><small>€/mese</small></label>
+            <input type="number" id="fRete" class="input-fix" value="1.92" step="0.01" oninput="calcola()">
+          </div>
+          <div class="field">
+            <label for="ivaPerc" style="color: #4c1d95;"><span>Aliquota IVA</span><small>%</small></label>
+            <input type="number" id="ivaPerc" class="input-fix" value="10" step="1" oninput="calcola()">
+          </div>
+        </div>
+        <div class="params-grid-2" style="margin-top: 10px;">
+          <div class="field">
+            <label for="kwPotenza" style="color: #4c1d95;"><span>Potenza Impegnata</span><small>kW</small></label>
+            <input type="number" id="kwPotenza" class="input-fix" value="4.5" step="0.5" oninput="calcola()">
+          </div>
+          <div class="field">
+            <label for="pPotenza" style="color: #4c1d95;"><span>Tariffa Potenza</span><small>€/kW/mese</small></label>
+            <input type="number" id="pPotenza" class="input-fix" value="1.975556" step="0.000001" oninput="calcola()">
+          </div>
+        </div>
+        <div class="subtotal-strip strip-purp">
+          <span>Totale Quota Fissa Mensile:</span>
+          <span id="totQuotaFissaMese">16,81 €/mese</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLONNA DESTRA: RIEPILOGO CALCOLO -->
+    <div class="receipt-panel">
+      <div class="receipt-title">
+        <span>Riepilogo Calcolo</span>
+        <span id="badgePeriodo">1 MESE</span>
+      </div>
+
+      <div class="saldo-card">
+        <div class="saldo-top">
+          <span class="saldo-label">Totale Saldo da Pagare</span>
+          <span class="saldo-kwh-badge" id="saldoKwhBadge">Consumi: 74 kWh</span>
+        </div>
+        <div class="saldo-value" id="outTotale">44,93 €</div>
+        <div class="saldo-metrics">
+          <span>Costo medio / kWh: <strong id="saldoCostoMedio">0,607 €/kWh</strong></span>
+          <span>Solo luce: <strong id="saldoSoloLuce">0,486 €/kWh</strong></span>
+        </div>
+      </div>
+
+      <div class="receipt-group group-var">
+        <div class="group-header">
+          <span>A. Spesa per Consumi (kWh)</span>
+          <span>Variabile</span>
+        </div>
+        <div class="r-row">
+          <div class="r-label">
+            Vendita Energia + Dispacciamento
+            <span class="r-formula" id="subVendita">74 kWh × 0,143639 €</span>
+          </div>
+          <span class="r-val" id="outVendita">10,63 €</span>
+        </div>
+        <div class="r-row">
+          <div class="r-label">
+            Rete + Oneri Sistema (ASOS/ARIM)
+            <span class="r-formula" id="subReteKwh">74 kWh × 0,047883 €</span>
+          </div>
+          <span class="r-val" id="outReteKwh">3,54 €</span>
+        </div>
+        <div class="r-row">
+          <div class="r-label">
+            Accisa sul Consumo
+            <span class="r-formula" id="subAccisa">74 kWh × 0,022700 €</span>
+          </div>
+          <span class="r-val" id="outAccisa">1,68 €</span>
+        </div>
+        <div class="r-subtotal">
+          <span>Subtotale Consumi:</span>
+          <span id="subTotConsumi">15,85 €</span>
+        </div>
+      </div>
+
+      <div class="receipt-group group-fix">
+        <div class="group-header">
+          <span>B. Quote Fisse e Potenza</span>
+          <span>Fisso</span>
+        </div>
+        <div class="r-row">
+          <div class="r-label">
+            Quote Fisse (Energia + Rete)
+            <span class="r-formula" id="subQuoteFisse">1 mese × 7,92 €/mese</span>
+          </div>
+          <span class="r-val" id="outQuoteFisse">7,92 €</span>
+        </div>
+        <div class="r-row">
+          <div class="r-label">
+            Quota Potenza Impegnata
+            <span class="r-formula" id="subQuotaPotenza">4,5 kW × 1,975556 € × 1 mese</span>
+          </div>
+          <span class="r-val" id="outQuotaPotenza">8,89 €</span>
+        </div>
+        <div class="r-subtotal">
+          <span>Subtotale Spese Fisse:</span>
+          <span id="outFissi">16,81 €</span>
+        </div>
+      </div>
+
+      <div class="receipt-group group-tax">
+        <div class="group-header">
+          <span>C. Imposte e Canone RAI</span>
+          <span>Riepilogo Fiscale</span>
+        </div>
+        <div class="r-row">
+          <div class="r-label">
+            Imponibile IVA (A + B)
+            <span class="r-formula">Somma consumi e quote fisse</span>
+          </div>
+          <span class="r-val" id="outImponibile">32,66 €</span>
+        </div>
+        <div class="r-row">
+          <div class="r-label">
+            IVA Applicata
+            <span class="r-formula" id="subIva">10% su 32,66 €</span>
+          </div>
+          <span class="r-val" id="outIva">3,27 €</span>
+        </div>
+        <div class="r-subtotal" style="border-top-style: solid; margin-bottom: 4px;">
+          <span>Totale Bolletta Luce (IVA incl.):</span>
+          <span id="outSoloLuceTot">35,93 €</span>
+        </div>
+        <div class="r-row">
+          <div class="r-label">
+            Canone Abbonamento TV
+            <span class="r-formula" id="subCanone">1 rata mensile (esente IVA)</span>
+          </div>
+          <span class="r-val" id="outCanone">9,00 €</span>
+        </div>
+      </div>
+
+      <div class="co2-strip">
+        <span>CO2 stimata risparmiata (199,6 g/kWh):</span>
+        <span id="kpiCo2">14,8 kg</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var mesiSelezionati = 1;
+
+  function num(id) {
+    var el = document.getElementById(id);
+    if (!el) return 0;
+    var v = parseFloat(String(el.value || "").replace(",", "."));
+    return isNaN(v) ? 0 : v;
+  }
+
+  function eur(n) {
+    return n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  }
+
+  function impostaMesi(n) {
+    mesiSelezionati = n;
+    document.getElementById("btn1Mese").className = (n === 1) ? "toggle-btn active" : "toggle-btn";
+    document.getElementById("btn2Mesi").className = (n === 2) ? "toggle-btn active" : "toggle-btn";
+    document.getElementById("kwhContainer").className = (n === 2) ? "kwh-grid two-cols" : "kwh-grid";
+    document.getElementById("boxKwh2").style.display = (n === 2) ? "block" : "none";
+    document.getElementById("barTotaleKwh").style.display = (n === 2) ? "flex" : "none";
+    document.getElementById("lblKwh1").textContent = (n === 1) ? "Consumo Mese" : "Consumo 1° Mese";
+    document.getElementById("badgePeriodo").textContent = (n === 1) ? "1 MESE" : "2 MESI";
+    calcola();
+  }
+
+  function aggiornaCanone() {
+    var chk = document.getElementById("canoneTv");
+    document.getElementById("boxCanone").className = chk.checked ? "canone-box checked" : "canone-box";
+  }
+
+  function aggiornaTestoFasce() {
+    var pF1 = num("precF1");
+    var pF2 = num("precF2");
+    var pF3 = num("precF3");
+    var cF1 = num("corrF1");
+    var cF2 = num("corrF2");
+    var cF3 = num("corrF3");
+
+    var diffF1 = Math.max(0, cF1 - pF1);
+    var diffF2 = Math.max(0, cF2 - pF2);
+    var diffF3 = Math.max(0, cF3 - pF3);
+    var totDiff = diffF1 + diffF2 + diffF3;
+
+    var f1Fmt = diffF1.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+    var f2Fmt = diffF2.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+    var f3Fmt = diffF3.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+    var totFmt = totDiff.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+
+    document.getElementById("dettaglioFasceLabel").textContent =
+      "Differenza: F1 = " + f1Fmt + " kWh • F2 = " + f2Fmt + " kWh • F3 = " + f3Fmt + " kWh";
+    document.getElementById("totaleLettureLabel").textContent = "Totale: " + totFmt + " kWh";
+    return totDiff;
+  }
+
+  function calcolaDaLetture() {
+    var totDiff = aggiornaTestoFasce();
+    document.getElementById("kwh1").value = totDiff;
+    if (mesiSelezionati === 2) {
+      document.getElementById("kwh2").value = 0;
+    }
+    calcola();
+  }
+
+  function calcola() {
+    aggiornaTestoFasce();
+    var kwh1 = num("kwh1");
+    var kwh2 = (mesiSelezionati === 2) ? num("kwh2") : 0;
+    var kwhTot = kwh1 + kwh2;
+
+    var pEnergia = num("pEnergia");
+    var pDisp = num("pDisp");
+    var pReteKwh = num("pReteKwh");
+    var pAsos = num("pAsos");
+    var pArim = num("pArim");
+    var pAccisa = num("pAccisa");
+
+    var fEnergia = num("fEnergia");
+    var fRete = num("fRete");
+    var kwPotenza = num("kwPotenza");
+    var pPotenza = num("pPotenza");
+    var ivaPerc = num("ivaPerc");
+    var includeCanone = document.getElementById("canoneTv").checked;
+
+    var tariffaVarTot = pEnergia + pDisp + pReteKwh + pAsos + pArim + pAccisa;
+    var quoteFisseBaseMese = fEnergia + fRete;
+    var quotaPotenzaMese = kwPotenza * pPotenza;
+    var quotaFissaMensile = quoteFisseBaseMese + quotaPotenzaMese;
+
+    var euroVendita = kwhTot * (pEnergia + pDisp);
+    var euroReteKwh = kwhTot * (pReteKwh + pAsos + pArim);
+    var euroAccisa = kwhTot * pAccisa;
+    var subTotConsumi = euroVendita + euroReteKwh + euroAccisa;
+
+    var euroQuoteFisse = quoteFisseBaseMese * mesiSelezionati;
+    var euroQuotaPotenza = quotaPotenzaMese * mesiSelezionati;
+    var euroFissi = euroQuoteFisse + euroQuotaPotenza;
+
+    var imponibile = subTotConsumi + euroFissi;
+    var iva = Math.round(imponibile * (ivaPerc / 100) * 100) / 100;
+    var totaleBollettaLuce = imponibile + iva;
+    var canone = includeCanone ? (9.00 * mesiSelezionati) : 0;
+    var totale = totaleBollettaLuce + canone;
+
+    var kwhFmt = kwhTot.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+    var meseWord = (mesiSelezionati === 1) ? "mese" : "mesi";
+
+    document.getElementById("sommaKwhLabel").textContent = kwhFmt + " kWh";
+    document.getElementById("totTariffaVar").textContent = tariffaVarTot.toLocaleString("it-IT", { minimumFractionDigits: 6, maximumFractionDigits: 6 }) + " €/kWh";
+    document.getElementById("totQuotaFissaMese").textContent = eur(quotaFissaMensile) + "/mese";
+
+    document.getElementById("subVendita").textContent = kwhFmt + " kWh × " + (pEnergia + pDisp).toFixed(6).replace(".", ",") + " €";
+    document.getElementById("subReteKwh").textContent = kwhFmt + " kWh × " + (pReteKwh + pAsos + pArim).toFixed(6).replace(".", ",") + " €";
+    document.getElementById("subAccisa").textContent = kwhFmt + " kWh × " + pAccisa.toFixed(6).replace(".", ",") + " €";
+    document.getElementById("outVendita").textContent = eur(euroVendita);
+    document.getElementById("outReteKwh").textContent = eur(euroReteKwh);
+    document.getElementById("outAccisa").textContent = eur(euroAccisa);
+    document.getElementById("subTotConsumi").textContent = eur(subTotConsumi);
+
+    document.getElementById("subQuoteFisse").textContent = mesiSelezionati + " " + meseWord + " × " + eur(quoteFisseBaseMese) + "/mese";
+    document.getElementById("subQuotaPotenza").textContent = kwPotenza.toLocaleString("it-IT") + " kW × " + pPotenza.toFixed(6).replace(".", ",") + " € × " + mesiSelezionati + " " + meseWord;
+    document.getElementById("outQuoteFisse").textContent = eur(euroQuoteFisse);
+    document.getElementById("outQuotaPotenza").textContent = eur(euroQuotaPotenza);
+    document.getElementById("outFissi").textContent = eur(euroFissi);
+
+    document.getElementById("outImponibile").textContent = eur(imponibile);
+    document.getElementById("subIva").textContent = ivaPerc + "% su " + eur(imponibile);
+    document.getElementById("outIva").textContent = eur(iva);
+    document.getElementById("outSoloLuceTot").textContent = eur(totaleBollettaLuce);
+    document.getElementById("subCanone").textContent = includeCanone ? (mesiSelezionati + (mesiSelezionati === 1 ? " rata mensile" : " rate mensili") + " (esente IVA)") : "Non incluso";
+    document.getElementById("outCanone").textContent = eur(canone);
+
+    document.getElementById("outTotale").textContent = eur(totale);
+
+    var costoMedioTot = (kwhTot > 0) ? (totale / kwhTot) : 0;
+    var costoMedioLuce = (kwhTot > 0) ? (totaleBollettaLuce / kwhTot) : 0;
+    var costoMedioStr = costoMedioTot.toLocaleString("it-IT", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + " €/kWh";
+    var costoMedioLuceStr = costoMedioLuce.toLocaleString("it-IT", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + " €/kWh";
+    var co2Kg = (kwhTot * 199.6) / 1000;
+
+    document.getElementById("saldoKwhBadge").textContent = "Consumi: " + kwhFmt + " kWh";
+    document.getElementById("saldoCostoMedio").textContent = costoMedioStr;
+    document.getElementById("saldoSoloLuce").textContent = costoMedioLuceStr;
+    document.getElementById("kpiCo2").textContent = co2Kg.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " kg";
+  }
+
+  function raccogliDatiStato() {
+    return {
+      mese: document.getElementById("meseRiferimento").value || "",
+      mesi: mesiSelezionati,
+      canone: document.getElementById("canoneTv").checked,
+      precF1: document.getElementById("precF1").value,
+      precF2: document.getElementById("precF2").value,
+      precF3: document.getElementById("precF3").value,
+      corrF1: document.getElementById("corrF1").value,
+      corrF2: document.getElementById("corrF2").value,
+      corrF3: document.getElementById("corrF3").value,
+      kwh1: document.getElementById("kwh1").value,
+      kwh2: document.getElementById("kwh2").value,
+      pEnergia: document.getElementById("pEnergia").value,
+      pDisp: document.getElementById("pDisp").value,
+      pReteKwh: document.getElementById("pReteKwh").value,
+      pAsos: document.getElementById("pAsos").value,
+      pArim: document.getElementById("pArim").value,
+      pAccisa: document.getElementById("pAccisa").value,
+      fEnergia: document.getElementById("fEnergia").value,
+      fRete: document.getElementById("fRete").value,
+      ivaPerc: document.getElementById("ivaPerc").value,
+      kwPotenza: document.getElementById("kwPotenza").value,
+      pPotenza: document.getElementById("pPotenza").value
+    };
+  }
+
+  function applicaDatiStato(d) {
+    if (!d || typeof d !== "object") return;
+    if (d.mese !== undefined) document.getElementById("meseRiferimento").value = d.mese;
+    if (d.precF1 !== undefined) document.getElementById("precF1").value = d.precF1;
+    if (d.precF2 !== undefined) document.getElementById("precF2").value = d.precF2;
+    if (d.precF3 !== undefined) document.getElementById("precF3").value = d.precF3;
+    if (d.corrF1 !== undefined) document.getElementById("corrF1").value = d.corrF1;
+    if (d.corrF2 !== undefined) document.getElementById("corrF2").value = d.corrF2;
+    if (d.corrF3 !== undefined) document.getElementById("corrF3").value = d.corrF3;
+    if (d.kwh1 !== undefined) document.getElementById("kwh1").value = d.kwh1;
+    if (d.kwh2 !== undefined) document.getElementById("kwh2").value = d.kwh2;
+    if (d.pEnergia !== undefined) document.getElementById("pEnergia").value = d.pEnergia;
+    if (d.pDisp !== undefined) document.getElementById("pDisp").value = d.pDisp;
+    if (d.pReteKwh !== undefined) document.getElementById("pReteKwh").value = d.pReteKwh;
+    if (d.pAsos !== undefined) document.getElementById("pAsos").value = d.pAsos;
+    if (d.pArim !== undefined) document.getElementById("pArim").value = d.pArim;
+    if (d.pAccisa !== undefined) document.getElementById("pAccisa").value = d.pAccisa;
+    if (d.fEnergia !== undefined) document.getElementById("fEnergia").value = d.fEnergia;
+    if (d.fRete !== undefined) document.getElementById("fRete").value = d.fRete;
+    if (d.ivaPerc !== undefined) document.getElementById("ivaPerc").value = d.ivaPerc;
+    if (d.kwPotenza !== undefined) document.getElementById("kwPotenza").value = d.kwPotenza;
+    if (d.pPotenza !== undefined) document.getElementById("pPotenza").value = d.pPotenza;
+    if (d.canone !== undefined) {
+      document.getElementById("canoneTv").checked = Boolean(d.canone);
+      aggiornaCanone();
+    }
+    impostaMesi(d.mesi === 2 ? 2 : 1);
+  }
+
+  function salvaFile() {
+    var meseTesto = (document.getElementById("meseRiferimento").value || "").trim();
+    var intestazioneMese = meseTesto ? meseTesto : "Non specificato";
+    var dataOra = new Date().toLocaleString("it-IT");
+    var statoJson = JSON.stringify(raccogliDatiStato());
+
+    var righe = [
+      "DOLOMITI ENERGIA — RIEPILOGO CALCOLO BOLLETTA LUCE",
+      "POD: IT001E19191693 | Offerta: Dolomiti Fisso Luce 36 Web",
+      "Mese / Bolletta: " + intestazioneMese,
+      "Salvato il: " + dataOra,
+      "Durata periodo: " + mesiSelezionati + (mesiSelezionati === 1 ? " mese" : " mesi"),
+      "--------------------------------------------------",
+      "LETTURE CONTATORE:",
+      "Mese Precedente -> F1: " + num("precF1") + " | F2: " + num("precF2") + " | F3: " + num("precF3"),
+      "Mese in Corso   -> F1: " + num("corrF1") + " | F2: " + num("corrF2") + " | F3: " + num("corrF3"),
+      document.getElementById("dettaglioFasceLabel").textContent,
+      "--------------------------------------------------",
+      document.getElementById("saldoKwhBadge").textContent,
+      "Subtotale Consumi (A): " + document.getElementById("subTotConsumi").textContent,
+      "Subtotale Spese Fisse (B): " + document.getElementById("outFissi").textContent,
+      "Imponibile IVA (A + B): " + document.getElementById("outImponibile").textContent,
+      "IVA (" + num("ivaPerc") + "%): " + document.getElementById("outIva").textContent,
+      "Totale Bolletta Luce (IVA incl.): " + document.getElementById("outSoloLuceTot").textContent,
+      "Canone TV: " + document.getElementById("outCanone").textContent,
+      "==================================================",
+      "TOTALE SALDO DA PAGARE: " + document.getElementById("outTotale").textContent,
+      "Costo medio / kWh: " + document.getElementById("saldoCostoMedio").textContent + " | Solo luce: " + document.getElementById("saldoSoloLuce").textContent,
+      "CO2 stimata risparmiata: " + document.getElementById("kpiCo2").textContent,
+      "",
+      "[DATI_APP_JSON]" + statoJson
+    ];
+
+    var nomeBase = meseTesto
+      ? meseTesto.toLowerCase().replace(/[^a-z0-9àèéìòù_-]+/gi, "_")
+      : "bolletta_luce";
+    var blob = new Blob([righe.join("\n")], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "calcolo_" + nomeBase + ".txt";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function apriCaricaFile() {
+    var input = document.getElementById("fileInput");
+    input.value = "";
+    input.click();
+  }
+
+  function caricaFile(event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var testo = String(e.target.result || "");
+      var marker = "[DATI_APP_JSON]";
+      var idx = testo.indexOf(marker);
+
+      if (idx !== -1) {
+        var parteJson = testo.slice(idx + marker.length).trim();
+        var nl = parteJson.indexOf("\n");
+        if (nl !== -1) parteJson = parteJson.slice(0, nl).trim();
+        try {
+          var dati = JSON.parse(parteJson);
+          applicaDatiStato(dati);
+          return;
+        } catch (err) {}
+      }
+
+      try {
+        var diretto = JSON.parse(testo.trim());
+        applicaDatiStato(diretto);
+      } catch (err2) {
+        alert("File non riconosciuto: seleziona un file salvato con il pulsante 'Salva File'.");
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function azzeraKwh() {
+    document.getElementById("precF1").value = "";
+    document.getElementById("precF2").value = "";
+    document.getElementById("precF3").value = "";
+    document.getElementById("corrF1").value = "";
+    document.getElementById("corrF2").value = "";
+    document.getElementById("corrF3").value = "";
+    document.getElementById("dettaglioFasceLabel").textContent = "Differenza: F1 = 0 kWh • F2 = 0 kWh • F3 = 0 kWh";
+    document.getElementById("totaleLettureLabel").textContent = "Totale: 0 kWh";
+    document.getElementById("kwh1").value = "";
+    document.getElementById("kwh2").value = "";
+    document.getElementById("precF1").focus();
+    calcola();
+  }
+
+  function ripristina() {
+    document.getElementById("meseRiferimento").value = "";
+    document.getElementById("precF1").value = 5234;
+    document.getElementById("precF2").value = 4179;
+    document.getElementById("precF3").value = 7349;
+    document.getElementById("corrF1").value = 5243;
+    document.getElementById("corrF2").value = 4195;
+    document.getElementById("corrF3").value = 7398;
+    document.getElementById("pEnergia").value = 0.128997;
+    document.getElementById("pDisp").value = 0.014642;
+    document.getElementById("pReteKwh").value = 0.014730;
+    document.getElementById("pAsos").value = 0.031515;
+    document.getElementById("pArim").value = 0.001638;
+    document.getElementById("pAccisa").value = 0.022700;
+    document.getElementById("fEnergia").value = 6.00;
+    document.getElementById("fRete").value = 1.92;
+    document.getElementById("kwPotenza").value = 4.5;
+    document.getElementById("pPotenza").value = 1.975556;
+    document.getElementById("ivaPerc").value = 10;
+    document.getElementById("canoneTv").checked = true;
+    aggiornaCanone();
+    impostaMesi(1);
+    calcolaDaLetture();
+  }
+
+  calcolaDaLetture();
+</script>
+
+</body>
+</html>

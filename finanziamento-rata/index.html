@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcolo Finanziamento da Rata - TAN & TAEG</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    
+    /* Colori tematici TAN (Blu) e TAEG (Verde Smeraldo) */
+    --tan-primary: #1d4ed8;
+    --tan-dark: #1e3a8a;
+    --tan-bg: #eff6ff;
+    --tan-border: #bfdbfe;
+
+    --taeg-primary: #059669;
+    --taeg-dark: #065f46;
+    --taeg-bg: #ecfdf5;
+    --taeg-border: #a7f3d0;
+
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding: 0 0 40px 0;
+  }
+
+  .hero-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: white;
+    padding: 28px 20px 44px 20px;
+    text-align: center;
+  }
+
+  .hero-header h1 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .hero-header p {
+    color: #cbd5e1;
+    font-size: 1rem;
+    max-width: 650px;
+    margin: 0 auto;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: -26px auto 0 auto;
+    padding: 0 20px;
+  }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    .grid-main { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-block {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-block:focus-within {
+    border-color: var(--tan-primary);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+  }
+
+  .input-block.tan-box { border-left: 4px solid var(--tan-primary); }
+  .input-block.taeg-box { border-left: 4px solid var(--taeg-primary); }
+
+  .input-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .input-top label {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--text-main);
+  }
+
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrapper input[type="number"] {
+    width: 125px;
+    padding: 6px 28px 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    text-align: right;
+    color: var(--text-main);
+    background: white;
+  }
+
+  .input-wrapper input[type="number"]:focus {
+    outline: none;
+    border-color: var(--tan-primary);
+  }
+
+  .unit-badge {
+    position: absolute;
+    right: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    margin-top: 6px;
+    accent-color: var(--tan-primary);
+    cursor: pointer;
+  }
+
+  .taeg-box input[type="range"] {
+    accent-color: var(--taeg-primary);
+  }
+
+  .hint-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .alert {
+    display: none;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 12px;
+  }
+
+  /* STRUTTURA A RIGHE */
+  .row-group {
+    margin-bottom: 16px;
+  }
+
+  .row-header {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .row-header.tan-title { color: var(--tan-primary); }
+  .row-header.taeg-title { color: var(--taeg-primary); }
+
+  .row-badge {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .tan-title .row-badge { background: var(--tan-bg); border: 1px solid var(--tan-border); }
+  .taeg-title .row-badge { background: var(--taeg-bg); border: 1px solid var(--taeg-border); }
+
+  .grid-3-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .grid-2-cols {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 650px) {
+    .grid-3-cols, .grid-2-cols { grid-template-columns: 1fr; }
+  }
+
+  .kpi-box {
+    border-radius: 12px;
+    padding: 15px 16px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+  }
+
+  /* Stili Box TAN */
+  .kpi-box.tan-style {
+    background: var(--tan-bg);
+    border-color: var(--tan-border);
+  }
+  .kpi-box.tan-style.main-highlight {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    border-color: #1e40af;
+    color: white;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2);
+  }
+
+  /* Stili Box TAEG */
+  .kpi-box.taeg-style {
+    background: var(--taeg-bg);
+    border-color: var(--taeg-border);
+  }
+  .kpi-box.taeg-style.main-highlight {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    border-color: #047857;
+    color: white;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+  }
+
+  .kpi-box.spese-style {
+    background: var(--amber-bg);
+    border-color: var(--amber-border);
+  }
+
+  .kpi-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    opacity: 0.85;
+    margin-bottom: 4px;
+  }
+
+  .tan-style:not(.main-highlight) .kpi-label { color: var(--tan-dark); }
+  .taeg-style:not(.main-highlight) .kpi-label { color: var(--taeg-dark); }
+  .spese-style .kpi-label { color: var(--amber); }
+
+  .kpi-val {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tan-style:not(.main-highlight) .kpi-val { color: var(--tan-primary); }
+  .taeg-style:not(.main-highlight) .kpi-val { color: var(--taeg-primary); }
+  .spese-style .kpi-val { color: var(--amber); }
+
+  .kpi-sub {
+    font-size: 0.76rem;
+    margin-top: 4px;
+    opacity: 0.85;
+  }
+
+  /* Barra visiva */
+  .visual-breakdown {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+  }
+
+  .vb-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .stacked-bar {
+    height: 22px;
+    border-radius: 11px;
+    overflow: hidden;
+    display: flex;
+    background: #e2e8f0;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  .sb-seg {
+    height: 100%;
+    transition: width 0.35s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .sb-cap { background: #1d4ed8; }
+  .sb-int { background: #f59e0b; }
+  .sb-spese { background: #059669; }
+
+  .vb-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 0.83rem;
+    font-weight: 600;
+  }
+
+  .vb-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+  }
+
+  /* Tabella */
+  .table-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--tan-primary); color: white; }
+  .btn-outline { background: white; color: var(--text-main); border: 1px solid #cbd5e1; }
+  .btn-outline:hover { background: #f8fafc; }
+
+  .table-container {
+    max-height: 500px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    background: #1e293b;
+    color: white;
+    z-index: 2;
+  }
+
+  th {
+    padding: 12px 14px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  th:first-child { text-align: center; width: 70px; }
+
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+    text-align: right;
+  }
+
+  td:first-child {
+    text-align: center;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: #f8fafc;
+  }
+
+  tbody tr:nth-child(even) { background-color: #fafbfc; }
+  tbody tr:hover { background-color: #eff6ff; }
+
+  tbody tr.year-end {
+    border-bottom: 2px solid #94a3b8;
+    background-color: #f1f5f9;
+  }
+
+  .col-rata { font-weight: 700; color: var(--text-main); }
+  .col-cap { color: var(--tan-primary); font-weight: 600; }
+  .col-int { color: var(--amber); }
+  .col-res { font-weight: 800; color: var(--text-main); }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .hero-header { background: white; color: black; padding: 10px 0; border-bottom: 2px solid black; }
+    .hero-header p { color: #333; }
+    .container { margin-top: 15px; max-width: 100%; }
+    .grid-main { display: block; }
+    .card { box-shadow: none; border: 1px solid #ccc; margin-bottom: 20px; break-inside: avoid; }
+    .kpi-box.main-highlight { background: #f1f5f9 !important; color: black !important; border: 2px solid #333; box-shadow: none; }
+    .no-print, input[type="range"] { display: none !important; }
+    .table-container { max-height: none; overflow: visible; }
+    thead { background: #eee; color: black; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero-header">
+  <h1>Calcolo Finanziamento da Rata Mensile</h1>
+  <p>Inserisci la rata desiderata per calcolare il capitale, i tassi e il piano di ammortamento.</p>
+</div>
+
+<div class="container">
+  <div class="grid-main">
+    
+    <!-- COLONNA SINISTRA: PARAMETRI -->
+    <div class="card">
+      <div class="section-title">1. Imposta i Dati</div>
+
+      <div class="input-block">
+        <div class="input-top">
+          <label for="rata">Rata mensile</label>
+          <div class="input-wrapper">
+            <input type="number" id="rata" value="350" min="10" max="10000" step="5">
+            <span class="unit-badge">€</span>
+          </div>
+        </div>
+        <input type="range" id="range-rata" value="350" min="50" max="2500" step="10">
+        <div class="hint-text"><span>50 € / mese</span><span>2.500 € / mese</span></div>
+      </div>
+
+      <div class="input-block">
+        <div class="input-top">
+          <label for="mesi">Durata (n. mesi)</label>
+          <div class="input-wrapper">
+            <input type="number" id="mesi" value="48" min="1" max="360" step="1">
+            <span class="unit-badge">mesi</span>
+          </div>
+        </div>
+        <input type="range" id="range-mesi" value="48" min="6" max="120" step="6">
+        <div class="hint-text">
+          <span id="anni-label" style="font-weight: 700; color: var(--tan-primary);">4 anni</span>
+          <span>6 - 120 mesi</span>
+        </div>
+      </div>
+
+      <div class="input-block tan-box">
+        <div class="input-top">
+          <label for="tan">TAN (Tasso Nominale)</label>
+          <div class="input-wrapper">
+            <input type="number" id="tan" value="6.00" min="0" max="40" step="0.05">
+            <span class="unit-badge">%</span>
+          </div>
+        </div>
+        <input type="range" id="range-tan" value="6.00" min="0" max="20" step="0.1">
+        <div class="hint-text"><span>Determina capitale lordo e interessi</span></div>
+      </div>
+
+      <div class="input-block taeg-box">
+        <div class="input-top">
+          <label for="taeg">TAEG (Tasso Globale)</label>
+          <div class="input-wrapper">
+            <input type="number" id="taeg" value="6.95" min="0" max="50" step="0.05">
+            <span class="unit-badge">%</span>
+          </div>
+        </div>
+        <input type="range" id="range-taeg" value="6.95" min="0" max="25" step="0.1">
+        <div class="hint-text"><span>Determina netto reale dopo le spese</span></div>
+      </div>
+
+      <div id="avviso-tassi" class="alert">
+        Nota: il TAEG è inferiore al TAN. Di norma il TAEG è uguale o superiore perché include le spese.
+      </div>
+    </div>
+
+    <!-- COLONNA DESTRA: RISULTATI E PIANO -->
+    <div>
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="section-title">2. Risultati in Evidenza</div>
+
+        <!-- 1ª RIGA: TAN -->
+        <div class="row-group">
+          <div class="row-header tan-title">
+            <span class="row-badge">RIGA 1 • TAN</span>
+            <span>Sviluppo su Tasso Annuo Nominale</span>
+          </div>
+          <div class="grid-3-cols">
+            <div class="kpi-box tan-style main-highlight">
+              <div class="kpi-label">Rata Mensile</div>
+              <div class="kpi-val" id="res-rata-tan">0,00 €</div>
+              <div class="kpi-sub" id="res-num-rate-1">Per 48 mesi</div>
+            </div>
+
+            <div class="kpi-box tan-style">
+              <div class="kpi-label">Interessi (TAN)</div>
+              <div class="kpi-val" id="res-interessi-tan">0,00 €</div>
+              <div class="kpi-sub">Quota interessi totale</div>
+            </div>
+
+            <div class="kpi-box tan-style">
+              <div class="kpi-label">Saldo Totale (TAN)</div>
+              <div class="kpi-val" id="res-saldo-tan">0,00 €</div>
+              <div class="kpi-sub">Rata × Numero mesi</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2ª RIGA: TAEG -->
+        <div class="row-group">
+          <div class="row-header taeg-title">
+            <span class="row-badge">RIGA 2 • TAEG</span>
+            <span>Sviluppo Reale su Tasso Annuo Effettivo Globale</span>
+          </div>
+          <div class="grid-3-cols">
+            <div class="kpi-box taeg-style main-highlight">
+              <div class="kpi-label">Rata Pagata</div>
+              <div class="kpi-val" id="res-rata-taeg">0,00 €</div>
+              <div class="kpi-sub">Rata fissa periodica</div>
+            </div>
+
+            <div class="kpi-box taeg-style">
+              <div class="kpi-label">Interessi e Costi (TAEG)</div>
+              <div class="kpi-val" id="res-interessi-taeg">0,00 €</div>
+              <div class="kpi-sub">Costo totale del credito</div>
+            </div>
+
+            <div class="kpi-box taeg-style">
+              <div class="kpi-label">Saldo Totale (TAEG)</div>
+              <div class="kpi-val" id="res-saldo-taeg">0,00 €</div>
+              <div class="kpi-sub">Totale complessivo versato</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3ª RIGA: CAPITALE INIZIALE TAN (BLU) -->
+        <div class="row-group">
+          <div class="row-header tan-title">
+            <span class="row-badge">RIGA 3 • TAN</span>
+            <span>Capitale Iniziale Finanziato (Lordo)</span>
+          </div>
+          <div class="grid-3-cols">
+            <div class="kpi-box tan-style" style="grid-column: span 3;">
+              <div class="kpi-label">Capitale Iniziale Finanziato</div>
+              <div class="kpi-val" id="res-capitale" style="font-size: 1.8rem;">0,00 €</div>
+              <div class="kpi-sub">Importo teorico finanziato calcolato sul TAN</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4ª RIGA: CAPITALE INIZIALE TAEG E SPESE (VERDE E AMBRA) -->
+        <div class="row-group" style="margin-bottom: 0;">
+          <div class="row-header taeg-title">
+            <span class="row-badge">RIGA 4 • TAEG</span>
+            <span>Capitale Netto ed Incidenza Spese</span>
+          </div>
+          <div class="grid-2-cols">
+            <div class="kpi-box taeg-style">
+              <div class="kpi-label">Capitale Iniziale TAEG (Netto)</div>
+              <div class="kpi-val" id="res-netto-taeg">0,00 €</div>
+              <div class="kpi-sub">Somma netta effettivamente disponibile</div>
+            </div>
+
+            <div class="kpi-box spese-style">
+              <div class="kpi-label">Spese TAEG (Differenza vs TAN)</div>
+              <div class="kpi-val" id="res-spese-taeg">0,00 €</div>
+              <div class="kpi-sub">Istruttoria, incasso rata, bolli/oneri</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARRA GRAFICA -->
+        <div class="visual-breakdown">
+          <div class="vb-header">
+            <span>Composizione di ogni rata versata</span>
+            <span id="incidenza-totale" style="color: var(--tan-primary);"></span>
+          </div>
+          <div class="stacked-bar">
+            <div class="sb-seg sb-cap" id="bar-cap" style="width: 80%;"></div>
+            <div class="sb-seg sb-int" id="bar-int" style="width: 15%;"></div>
+            <div class="sb-seg sb-spese" id="bar-spese" style="width: 5%;"></div>
+          </div>
+          <div class="vb-legend">
+            <div class="vb-item"><span class="swatch" style="background: #1d4ed8;"></span> <span id="leg-cap">Capitale Netto (80%)</span></div>
+            <div class="vb-item"><span class="swatch" style="background: #f59e0b;"></span> <span id="leg-int">Interessi TAN (15%)</span></div>
+            <div class="vb-item"><span class="swatch" style="background: #059669;"></span> <span id="leg-spese">Spese TAEG (5%)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABELLA PIANO DI AMMORTAMENTO -->
+      <div class="card">
+        <div class="table-header-bar">
+          <div class="section-title" style="margin-bottom: 0;">3. Piano di Ammortamento Rata per Rata</div>
+          <div class="btn-group no-print">
+            <button class="btn btn-outline" onclick="esportaCSV()">Esporta Excel (CSV)</button>
+            <button class="btn btn-primary" onclick="window.print()">Stampa / Salva PDF</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Rata</th>
+                <th>Importo Rata</th>
+                <th>Quota Capitale</th>
+                <th>Quota Interessi</th>
+                <th>Capitale Residuo</th>
+              </tr>
+            </thead>
+            <tbody id="corpo-tabella"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const inputs = {
+    rata: document.getElementById('rata'),
+    mesi: document.getElementById('mesi'),
+    tan: document.getElementById('tan'),
+    taeg: document.getElementById('taeg')
+  };
+
+  const ranges = {
+    rata: document.getElementById('range-rata'),
+    mesi: document.getElementById('range-mesi'),
+    tan: document.getElementById('range-tan'),
+    taeg: document.getElementById('range-taeg')
+  };
+
+  let datiPiano = [];
+
+  function formattaEuro(val) {
+    return val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+
+  function calcolaCapitaleDaRata(rata, tassoAnnuo, mesi) {
+    if (mesi <= 0 || rata <= 0) return 0;
+    if (tassoAnnuo <= 0) return rata * mesi;
+    const i = (tassoAnnuo / 100) / 12;
+    return rata * ((1 - Math.pow(1 + i, -mesi)) / i);
+  }
+
+  function aggiornaTutto() {
+    const rata = Math.max(0, parseFloat(inputs.rata.value) || 0);
+    const mesi = Math.max(1, parseInt(inputs.mesi.value) || 1);
+    const tan = Math.max(0, parseFloat(inputs.tan.value) || 0);
+    const taeg = Math.max(0, parseFloat(inputs.taeg.value) || 0);
+
+    ranges.rata.value = Math.min(2500, rata);
+    ranges.mesi.value = Math.min(120, mesi);
+    ranges.tan.value = Math.min(20, tan);
+    ranges.taeg.value = Math.min(25, taeg);
+
+    const anniInteri = Math.floor(mesi / 12);
+    const mesiRestanti = mesi % 12;
+    let testoDurata = '';
+    if (anniInteri > 0) testoDurata += `${anniInteri} ${anniInteri === 1 ? 'anno' : 'anni'}`;
+    if (mesiRestanti > 0) testoDurata += `${anniInteri > 0 ? ' e ' : ''}${mesiRestanti} ${mesiRestanti === 1 ? 'mese' : 'mesi'}`;
+    document.getElementById('anni-label').textContent = testoDurata;
+
+    document.getElementById('avviso-tassi').style.display = (taeg < tan && taeg > 0) ? 'block' : 'none';
+
+    // Calcoli
+    const capitaleTan = calcolaCapitaleDaRata(rata, tan, mesi);
+    const saldoTotale = rata * mesi;
+    const interessiTan = Math.max(0, saldoTotale - capitaleTan);
+
+    const capitaleNettoTaeg = calcolaCapitaleDaRata(rata, taeg, mesi);
+    const interessiECostiTaeg = Math.max(0, saldoTotale - capitaleNettoTaeg);
+    const speseExtraTaeg = Math.max(0, capitaleTan - capitaleNettoTaeg);
+
+    // Ammortamento su TAN
+    const tassoMensile = (tan / 100) / 12;
+    let residuo = capitaleTan;
+    datiPiano = [];
+
+    const tbody = document.getElementById('corpo-tabella');
+    tbody.innerHTML = '';
+
+    for (let r = 1; r <= mesi; r++) {
+      let qInteressi = residuo * tassoMensile;
+      let qCapitale = rata - qInteressi;
+      let rataCorrente = rata;
+
+      if (r === mesi) {
+        qCapitale = residuo;
+        rataCorrente = qCapitale + qInteressi;
+        residuo = 0;
+      } else {
+        residuo = Math.max(0, residuo - qCapitale);
+      }
+
+      datiPiano.push({ rata: r, importoRata: rataCorrente, quotaCapitale: qCapitale, quotaInteressi: qInteressi, residuo });
+
+      const tr = document.createElement('tr');
+      if (r % 12 === 0 && r !== mesi) tr.classList.add('year-end');
+      tr.innerHTML = `
+        <td>${r}</td>
+        <td class="col-rata">${formattaEuro(rataCorrente)}</td>
+        <td class="col-cap">${formattaEuro(qCapitale)}</td>
+        <td class="col-int">${formattaEuro(qInteressi)}</td>
+        <td class="col-res">${formattaEuro(residuo)}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    // Popolamento KPI
+    document.getElementById('res-rata-tan').textContent = formattaEuro(rata);
+    document.getElementById('res-num-rate-1').textContent = `${mesi} rate (${testoDurata})`;
+    document.getElementById('res-interessi-tan').textContent = formattaEuro(interessiTan);
+    document.getElementById('res-saldo-tan').textContent = formattaEuro(saldoTotale);
+
+    document.getElementById('res-rata-taeg').textContent = formattaEuro(rata);
+    document.getElementById('res-interessi-taeg').textContent = formattaEuro(interessiECostiTaeg);
+    document.getElementById('res-saldo-taeg').textContent = formattaEuro(saldoTotale);
+
+    document.getElementById('res-capitale').textContent = formattaEuro(capitaleTan);
+    document.getElementById('res-netto-taeg').textContent = formattaEuro(capitaleNettoTaeg);
+    document.getElementById('res-spese-taeg').textContent = formattaEuro(speseExtraTaeg);
+
+    // Barra grafica
+    const base = Math.max(saldoTotale, 1);
+    const pCap = (capitaleNettoTaeg / base) * 100;
+    const pInt = (interessiTan / base) * 100;
+    const pSpese = (speseExtraTaeg / base) * 100;
+
+    document.getElementById('bar-cap').style.width = pCap + '%';
+    document.getElementById('bar-int').style.width = pInt + '%';
+    document.getElementById('bar-spese').style.width = pSpese + '%';
+
+    document.getElementById('bar-cap').textContent = pCap >= 12 ? pCap.toFixed(0) + '%' : '';
+    document.getElementById('bar-int').textContent = pInt >= 8 ? pInt.toFixed(0) + '%' : '';
+    document.getElementById('bar-spese').textContent = pSpese >= 6 ? pSpese.toFixed(0) + '%' : '';
+
+    document.getElementById('leg-cap').textContent = `Capitale Netto (${pCap.toFixed(1)}%)`;
+    document.getElementById('leg-int').textContent = `Interessi TAN (${pInt.toFixed(1)}%)`;
+    document.getElementById('leg-spese').textContent = `Spese TAEG (${pSpese.toFixed(1)}%)`;
+
+    document.getElementById('incidenza-totale').textContent = `Costo globale prestito: ${formattaEuro(interessiECostiTaeg)}`;
+  }
+
+  Object.keys(inputs).forEach(key => {
+    inputs[key].addEventListener('input', aggiornaTutto);
+    ranges[key].addEventListener('input', () => {
+      inputs[key].value = ranges[key].value;
+      aggiornaTutto();
+    });
+  });
+
+  function esportaCSV() {
+    let csv = "Rata;Importo Rata;Quota Capitale;Quota Interessi;Capitale Residuo\n";
+    datiPiano.forEach(r => {
+      csv += `${r.rata};${r.importoRata.toFixed(2).replace('.', ',')};${r.quotaCapitale.toFixed(2).replace('.', ',')};${r.quotaInteressi.toFixed(2).replace('.', ',')};${r.residuo.toFixed(2).replace('.', ',')}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "piano_ammortamento_da_rata.csv";
+    link.click();
+  }
+
+  aggiornaTutto();
+</script>
+
+</body>
+</html>
