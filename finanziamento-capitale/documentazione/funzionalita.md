@@ -80,9 +80,9 @@ Valori iniziali (scenario dimostrativo, non dati personali): importo 15.000 €,
 
 # Dati, export e dipendenze
 
-- **Persistenza**: nessuna. Non usa `localStorage`, cookie o IndexedDB; lo stato è solo in memoria (`datiPiano`) e va perso al ricaricamento della pagina.
-- **Importazione**: assente; nessun caricamento di file o dati esterni.
-- **Esportazione**: solo il CSV del piano TAN descritto sopra; nessuna esportazione di parametri o riepiloghi.
+- **Persistenza**: `localStorage` con chiave `programmi_finanziamento_capitale_state` (stato corrente con timestamp) e `programmi_finanziamento_capitale_storico` (array degli ultimi 50 stati con timestamp). Salvataggio automatico con debounce di 800 ms dopo ogni modifica. Al caricamento, lo stato viene ripristinato se presente.
+- **Importazione**: file JSON con stato corrente e storico. Se il file importato ha un timestamp precedente a quello in `localStorage`, viene chiesta conferma prima di sovrascrivere.
+- **Esportazione**: CSV del piano TAN (come prima) e JSON completo (`statoCorrente` + `storico`) con nome `finanziamento_capitale_backup_<data>.json`.
 - **Dipendenze e risorse esterne**: nessuna. Nessun CDN, font esterno, immagine, chiamata di rete o libreria: la pagina è completamente autosufficiente e funziona offline.
 - **Dati personali**: il programma non tratta dati personali; i valori iniziali sono uno scenario dimostrativo.
 
@@ -99,7 +99,7 @@ In una migrazione fedele vanno preservati:
 7. La formattazione `it-IT` a due decimali con € nei KPI e nella tabella; la virgola decimale e il separatore `;` nel CSV; il nome file `piano_ammortamento.csv`.
 8. L'evidenziazione delle righe di fine anno e l'intestazione sticky della tabella.
 9. I valori iniziali: 15.000 €, 48 mesi, TAN 6,00, TAEG 6,95.
-10. Il ricalcolo completo a ogni evento `input` e l'assenza di persistenza tra sessioni.
+10. Il ricalcolo completo a ogni evento `input` e la persistenza automatica in `localStorage` con ripristino all'avvio.
 
 # Test di regressione
 
@@ -135,5 +135,4 @@ Anomalie pertinenti rilevate (documentate anche in `/home/tino/git/programmi/TOD
 - L'esportazione CSV include solo il piano TAN: mancano parametri, riepiloghi e piano TAEG; manca il BOM UTF-8 (rilevante per Excel) e l'Object URL non viene rilasciato dopo lo scaricamento.
 - Da verificare la coerenza degli arrotondamenti tra KPI, righe della tabella e CSV: i calcoli usano valori non arrotondati, KPI e tabella formattano con `toLocaleString('it-IT')` mentre il CSV usa `toFixed(2)`, con possibile differenza di un centesimo.
 - I mesi sono letti con `parseInt`: eventuali decimali inseriti nel campo numerico sono troncati.
-- Nessuna persistenza: al ricaricamento della pagina tutti i parametri tornano ai valori iniziali.
 - Ricalcolo completo a ogni evento `input` con fino a 360 righe di tabella: prestazioni e usabilità da verificare con durate elevate.

@@ -85,7 +85,7 @@ All'avvio della pagina viene eseguita `calcolaDaLetture()`, quindi il consumo in
 
 # Dati, export e dipendenze
 
-**Stato e persistenza.** Lo stato risiede esclusivamente nei valori dei campi della pagina e nella variabile `mesiSelezionati`. Non esiste alcuna persistenza automatica (nessun `localStorage` o cookie): quando si ricarica la pagina, lo stato non esportato va perduto. L'unica forma di salvataggio è l'export/import manuale su file.
+**Stato e persistenza.** Lo stato risiede nei valori dei campi della pagina, nella variabile `mesiSelezionati` e in `localStorage` (chiavi `programmi_bolletta_dolomiti_state` e `programmi_bolletta_dolomiti_storico`). Salvataggio automatico con debounce 800 ms e ripristino all'avvio. L'export include lo stato completo con storico; l'import confronta il timestamp del file con quello locale e chiede conferma se il localStorage è più recente.
 
 **Export («Salva File»).** Genera un file di testo con: intestazione (titolo, riferimenti POD/offerta in chiaro, mese o «Non specificato», data e ora di salvataggio, durata del periodo), letture e differenze per fascia, subtotali A e B, imponibile, IVA, totale luce, canone, totale saldo, costi medi e CO₂ (testi già formattati, letti dal DOM), seguiti dal marcatore `[DATI_APP_JSON]` e dal JSON compatto dello stato (mese, mesi, canone, tutte le letture, i consumi e i parametri). Il nome del file è `calcolo_<mese>.txt`, dove `<mese>` è il contenuto del campo mese in minuscolo, con i caratteri fuori da `[a-z0-9àèéìòù_-]` sostituiti da `_`; se il mese è vuoto il nome è `calcolo_bolletta_luce.txt`.
 

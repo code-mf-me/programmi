@@ -1305,7 +1305,7 @@
     function salvaSuFile() {
       const payload = {
         app: 'simulatore_bolletta_plenitude',
-        version: 1,
+        version: 2,
         savedAt: new Date().toISOString(),
         mesi: state.mesi,
         meseCorrente: els.meseCorrente.value,
@@ -1334,7 +1334,8 @@
           tariffaPotenza: els.tariffaPotenza.value,
           accisaKwh: els.accisaKwh.value,
           aliquotaIva: els.aliquotaIva.value
-        }
+        },
+        storico: leggiStorico()
       };
 
       const slugPeriodo = els.meseCorrente.value
@@ -1365,39 +1366,79 @@
       reader.onload = function (e) {
         try {
           const data = JSON.parse(e.target.result);
-          if (data.meseCorrente !== undefined) els.meseCorrente.value = data.meseCorrente;
 
-          if (data.contatori) {
-            if (data.contatori.prevF1 !== undefined) els.prevF1.value = data.contatori.prevF1;
-            if (data.contatori.prevF2 !== undefined) els.prevF2.value = data.contatori.prevF2;
-            if (data.contatori.prevF3 !== undefined) els.prevF3.value = data.contatori.prevF3;
-            if (data.contatori.currF1 !== undefined) els.currF1.value = data.contatori.currF1;
-            if (data.contatori.currF2 !== undefined) els.currF2.value = data.contatori.currF2;
-            if (data.contatori.currF3 !== undefined) els.currF3.value = data.contatori.currF3;
+          const importedTs = data.savedAt || '1970-01-01T00:00:00.000Z';
+          let localTs = '1970-01-01T00:00:00.000Z';
+          try {
+            const localRaw = localStorage.getItem(LS_KEY);
+            if (localRaw) localTs = JSON.parse(localRaw).savedAt || localTs;
+          } catch (err) {}
+
+          const applyData = () => {
+            if (data.meseCorrente !== undefined) els.meseCorrente.value = data.meseCorrente;
+
+            if (data.contatori) {
+              if (data.contatori.prevF1 !== undefined) els.prevF1.value = data.contatori.prevF1;
+              if (data.contatori.prevF2 !== undefined) els.prevF2.value = data.contatori.prevF2;
+              if (data.contatori.prevF3 !== undefined) els.prevF3.value = data.contatori.prevF3;
+              if (data.contatori.currF1 !== undefined) els.currF1.value = data.contatori.currF1;
+              if (data.contatori.currF2 !== undefined) els.currF2.value = data.contatori.currF2;
+              if (data.contatori.currF3 !== undefined) els.currF3.value = data.contatori.currF3;
+            }
+
+            if (data.consumi) {
+              if (data.consumi.kwhMese1 !== undefined) els.kwhMese1.value = data.consumi.kwhMese1;
+              if (data.consumi.kwhMese2 !== undefined) els.kwhMese2.value = data.consumi.kwhMese2;
+              if (data.consumi.kwhSingolo !== undefined) els.kwhSingolo.value = data.consumi.kwhSingolo;
+              if (data.consumi.profiloDisp !== undefined) els.profiloDisp.value = data.consumi.profiloDisp;
+            }
+
+            if (data.tariffe) {
+              if (data.tariffe.dispMese1 !== undefined) els.dispMese1.value = data.tariffe.dispMese1;
+              if (data.tariffe.dispMese2 !== undefined) els.dispMese2.value = data.tariffe.dispMese2;
+              if (data.tariffe.tariffaEnergia !== undefined) els.tariffaEnergia.value = data.tariffe.tariffaEnergia;
+              if (data.tariffe.scontoDomiciliazione !== undefined) els.scontoDomiciliazione.value = data.tariffe.scontoDomiciliazione;
+              if (data.tariffe.quotaVarRete !== undefined) els.quotaVarRete.value = data.tariffe.quotaVarRete;
+              if (data.tariffe.quotaFissaMese !== undefined) els.quotaFissaMese.value = data.tariffe.quotaFissaMese;
+              if (data.tariffe.potenzaKw !== undefined) els.potenzaKw.value = data.tariffe.potenzaKw;
+              if (data.tariffe.tariffaPotenza !== undefined) els.tariffaPotenza.value = data.tariffe.tariffaPotenza;
+              if (data.tariffe.accisaKwh !== undefined) els.accisaKwh.value = data.tariffe.accisaKwh;
+              if (data.tariffe.aliquotaIva !== undefined) els.aliquotaIva.value = data.tariffe.aliquotaIva;
+            }
+
+            aggiornaBadgeFasce();
+            setPeriodo(data.mesi === 1 ? 1 : 2);
+
+            try {
+              const statoPayload = {
+                app: 'simulatore_bolletta_plenitude',
+                version: 2,
+                savedAt: importedTs,
+                mesi: data.mesi === 1 ? 1 : 2,
+                meseCorrente: data.meseCorrente,
+                contatori: data.contatori,
+                consumi: data.consumi,
+                tariffe: data.tariffe
+              };
+              localStorage.setItem(LS_KEY, JSON.stringify(statoPayload));
+            } catch (err) {}
+
+            if (Array.isArray(data.storico) && data.storico.length > 0) {
+              try {
+                const existing = leggiStorico();
+                const merged = existing.concat(data.storico);
+                localStorage.setItem(LS_STORICO_KEY, JSON.stringify(merged.slice(-50)));
+              } catch (err) {}
+            }
+          };
+
+          if (new Date(importedTs) < new Date(localTs)) {
+            if (confirm('I dati salvati in questo browser sono più recenti del file che stai importando. Importare comunque sovrascrivendo lo stato locale?')) {
+              applyData();
+            }
+          } else {
+            applyData();
           }
-
-          if (data.consumi) {
-            if (data.consumi.kwhMese1 !== undefined) els.kwhMese1.value = data.consumi.kwhMese1;
-            if (data.consumi.kwhMese2 !== undefined) els.kwhMese2.value = data.consumi.kwhMese2;
-            if (data.consumi.kwhSingolo !== undefined) els.kwhSingolo.value = data.consumi.kwhSingolo;
-            if (data.consumi.profiloDisp !== undefined) els.profiloDisp.value = data.consumi.profiloDisp;
-          }
-
-          if (data.tariffe) {
-            if (data.tariffe.dispMese1 !== undefined) els.dispMese1.value = data.tariffe.dispMese1;
-            if (data.tariffe.dispMese2 !== undefined) els.dispMese2.value = data.tariffe.dispMese2;
-            if (data.tariffe.tariffaEnergia !== undefined) els.tariffaEnergia.value = data.tariffe.tariffaEnergia;
-            if (data.tariffe.scontoDomiciliazione !== undefined) els.scontoDomiciliazione.value = data.tariffe.scontoDomiciliazione;
-            if (data.tariffe.quotaVarRete !== undefined) els.quotaVarRete.value = data.tariffe.quotaVarRete;
-            if (data.tariffe.quotaFissaMese !== undefined) els.quotaFissaMese.value = data.tariffe.quotaFissaMese;
-            if (data.tariffe.potenzaKw !== undefined) els.potenzaKw.value = data.tariffe.potenzaKw;
-            if (data.tariffe.tariffaPotenza !== undefined) els.tariffaPotenza.value = data.tariffe.tariffaPotenza;
-            if (data.tariffe.accisaKwh !== undefined) els.accisaKwh.value = data.tariffe.accisaKwh;
-            if (data.tariffe.aliquotaIva !== undefined) els.aliquotaIva.value = data.tariffe.aliquotaIva;
-          }
-
-          aggiornaBadgeFasce();
-          setPeriodo(data.mesi === 1 ? 1 : 2);
         } catch (err) {
           alert('Il file selezionato non è valido.');
         } finally {
@@ -1444,13 +1485,9 @@
       calcola();
     }
 
-    els.btnPeriodo2Mesi.addEventListener('click', () => setPeriodo(2));
-    els.btnPeriodo1Mese.addEventListener('click', () => setPeriodo(1));
     els.btnSaveFile.addEventListener('click', salvaSuFile);
     els.btnLoadFile.addEventListener('click', () => els.fileLoaderInput.click());
     els.fileLoaderInput.addEventListener('change', caricaDaFile);
-    els.btnResetPdf.addEventListener('click', ripristinaPdf);
-    els.btnZeroKwh.addEventListener('click', azzeraKwh);
     els.btnPrint.addEventListener('click', () => window.print());
 
     const meterInputs = [
@@ -1461,11 +1498,6 @@
       els.currF2,
       els.currF3
     ];
-
-    meterInputs.forEach((el) => {
-      el.addEventListener('input', aggiornaDaContatori);
-      el.addEventListener('change', aggiornaDaContatori);
-    });
 
     const inputsToWatch = [
       els.kwhMese1,
@@ -1484,11 +1516,137 @@
       els.aliquotaIva
     ];
 
-    inputsToWatch.forEach((el) => {
-      el.addEventListener('input', calcola);
-      el.addEventListener('change', calcola);
+    const LS_KEY = 'programmi_bolletta_eni_state';
+    const LS_STORICO_KEY = 'programmi_bolletta_eni_storico';
+
+    function raccogliStato() {
+      return {
+        mesi: state.mesi,
+        meseCorrente: els.meseCorrente.value,
+        contatori: {
+          prevF1: els.prevF1.value, prevF2: els.prevF2.value, prevF3: els.prevF3.value,
+          currF1: els.currF1.value, currF2: els.currF2.value, currF3: els.currF3.value
+        },
+        consumi: {
+          kwhMese1: els.kwhMese1.value, kwhMese2: els.kwhMese2.value,
+          kwhSingolo: els.kwhSingolo.value, profiloDisp: els.profiloDisp.value
+        },
+        tariffe: {
+          dispMese1: els.dispMese1.value, dispMese2: els.dispMese2.value,
+          tariffaEnergia: els.tariffaEnergia.value, scontoDomiciliazione: els.scontoDomiciliazione.value,
+          quotaVarRete: els.quotaVarRete.value, quotaFissaMese: els.quotaFissaMese.value,
+          potenzaKw: els.potenzaKw.value, tariffaPotenza: els.tariffaPotenza.value,
+          accisaKwh: els.accisaKwh.value, aliquotaIva: els.aliquotaIva.value
+        }
+      };
+    }
+
+    function applicaStato(s) {
+      if (!s) return;
+      if (s.meseCorrente !== undefined) els.meseCorrente.value = s.meseCorrente;
+      if (s.contatori) {
+        if (s.contatori.prevF1 !== undefined) els.prevF1.value = s.contatori.prevF1;
+        if (s.contatori.prevF2 !== undefined) els.prevF2.value = s.contatori.prevF2;
+        if (s.contatori.prevF3 !== undefined) els.prevF3.value = s.contatori.prevF3;
+        if (s.contatori.currF1 !== undefined) els.currF1.value = s.contatori.currF1;
+        if (s.contatori.currF2 !== undefined) els.currF2.value = s.contatori.currF2;
+        if (s.contatori.currF3 !== undefined) els.currF3.value = s.contatori.currF3;
+      }
+      if (s.consumi) {
+        if (s.consumi.kwhMese1 !== undefined) els.kwhMese1.value = s.consumi.kwhMese1;
+        if (s.consumi.kwhMese2 !== undefined) els.kwhMese2.value = s.consumi.kwhMese2;
+        if (s.consumi.kwhSingolo !== undefined) els.kwhSingolo.value = s.consumi.kwhSingolo;
+        if (s.consumi.profiloDisp !== undefined) els.profiloDisp.value = s.consumi.profiloDisp;
+      }
+      if (s.tariffe) {
+        if (s.tariffe.dispMese1 !== undefined) els.dispMese1.value = s.tariffe.dispMese1;
+        if (s.tariffe.dispMese2 !== undefined) els.dispMese2.value = s.tariffe.dispMese2;
+        if (s.tariffe.tariffaEnergia !== undefined) els.tariffaEnergia.value = s.tariffe.tariffaEnergia;
+        if (s.tariffe.scontoDomiciliazione !== undefined) els.scontoDomiciliazione.value = s.tariffe.scontoDomiciliazione;
+        if (s.tariffe.quotaVarRete !== undefined) els.quotaVarRete.value = s.tariffe.quotaVarRete;
+        if (s.tariffe.quotaFissaMese !== undefined) els.quotaFissaMese.value = s.tariffe.quotaFissaMese;
+        if (s.tariffe.potenzaKw !== undefined) els.potenzaKw.value = s.tariffe.potenzaKw;
+        if (s.tariffe.tariffaPotenza !== undefined) els.tariffaPotenza.value = s.tariffe.tariffaPotenza;
+        if (s.tariffe.accisaKwh !== undefined) els.accisaKwh.value = s.tariffe.accisaKwh;
+        if (s.tariffe.aliquotaIva !== undefined) els.aliquotaIva.value = s.tariffe.aliquotaIva;
+      }
+      aggiornaBadgeFasce();
+      setPeriodo(s.mesi === 1 ? 1 : 2);
+    }
+
+    function salvaStatoLocale() {
+      try {
+        const payload = {
+          app: 'simulatore_bolletta_plenitude',
+          version: 2,
+          savedAt: new Date().toISOString(),
+          ...raccogliStato()
+        };
+        localStorage.setItem(LS_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function caricaStatoLocale() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (!raw) return false;
+        const payload = JSON.parse(raw);
+        if (payload && (payload.contatori || payload.tariffe)) {
+          applicaStato(payload);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function leggiStorico() {
+      try {
+        const raw = localStorage.getItem(LS_STORICO_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function aggiungiStorico() {
+      try {
+        const storico = leggiStorico();
+        storico.push({
+          timestamp: new Date().toISOString(),
+          data: raccogliStato()
+        });
+        if (storico.length > 50) storico.splice(0, storico.length - 50);
+        localStorage.setItem(LS_STORICO_KEY, JSON.stringify(storico));
+      } catch (e) {}
+    }
+
+    let saveTimeout;
+    function scheduleSave() {
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        salvaStatoLocale();
+        aggiungiStorico();
+      }, 800);
+    }
+
+    meterInputs.forEach((el) => {
+      el.addEventListener('input', () => { aggiornaDaContatori(); scheduleSave(); });
+      el.addEventListener('change', () => { aggiornaDaContatori(); scheduleSave(); });
     });
 
+    inputsToWatch.forEach((el) => {
+      el.addEventListener('input', () => { calcola(); scheduleSave(); });
+      el.addEventListener('change', () => { calcola(); scheduleSave(); });
+    });
+
+    els.btnPeriodo2Mesi.addEventListener('click', () => { setPeriodo(2); scheduleSave(); });
+    els.btnPeriodo1Mese.addEventListener('click', () => { setPeriodo(1); scheduleSave(); });
+    els.btnResetPdf.addEventListener('click', () => { ripristinaPdf(); scheduleSave(); });
+    els.btnZeroKwh.addEventListener('click', () => { azzeraKwh(); scheduleSave(); });
+    els.meseCorrente.addEventListener('input', scheduleSave);
+    els.meseCorrente.addEventListener('change', scheduleSave);
+
+    caricaStatoLocale();
     calcola();
   </script>
 </body>

@@ -163,6 +163,15 @@
                     <i class="fa-solid fa-rotate-left"></i>
                     <span class="hidden md:inline">Reset</span>
                 </button>
+                <button onclick="esportaJSON()" class="px-3 py-2 rounded-lg bg-[#1B2B1B] hover:bg-[#214521] text-emerald-300 text-xs sm:text-sm font-semibold border border-emerald-700 transition flex items-center gap-2" title="Esporta tutti i dati e lo storico in JSON">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden md:inline">Esporta</span>
+                </button>
+                <button onclick="document.getElementById('importFileInput').click()" class="px-3 py-2 rounded-lg bg-[#1B2433] hover:bg-[#21304A] text-sky-300 text-xs sm:text-sm font-semibold border border-sky-700 transition flex items-center gap-2" title="Importa dati da file JSON">
+                    <i class="fa-solid fa-upload"></i>
+                    <span class="hidden md:inline">Importa</span>
+                </button>
+                <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importaJSON(event)">
             </div>
         </div>
     </header>
@@ -1198,25 +1207,11 @@ ${stopsText}• Arrivo previsto: ${Math.round(finalSoc)}%
 • Risparmio Netto: ${formatEuro(savings)}`;
         }
 
-        // Sincronizzazione Slider & Input Distanza
-        els.distanceSlider.addEventListener('input', (e) => {
-            els.distanceInput.value = e.target.value;
-            calculateTrip();
-        });
-        els.distanceInput.addEventListener('input', (e) => {
-            const val = Math.min(2000, Math.max(1, parseFloat(e.target.value) || 1));
-            els.distanceSlider.value = Math.min(1200, val);
-            calculateTrip();
-        });
-
         const interactiveInputs = [
             els.batteryCapacity, els.baseConsumption, els.startSocSlider,
             els.minStopSocInput, els.chargerPowerSelect, els.customTargetSlider,
             els.tempSlider, els.homePrice, els.publicPrice, els.gasPrice, els.gasEfficiency
         ];
-
-        interactiveInputs.forEach(input => input.addEventListener('input', calculateTrip));
-        document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', calculateTrip));
 
         function toggleSpecsModal() {
             const modal = document.getElementById('specsModal');
@@ -1272,7 +1267,223 @@ ${stopsText}• Arrivo previsto: ${Math.round(finalSoc)}%
             showToast('Parametri ripristinati.', 'fa-rotate-left text-[#00C2FF]');
         }
 
-        window.addEventListener('DOMContentLoaded', calculateTrip);
+        const LS_KEY = 'programmi_byd_viaggio_state';
+        const LS_STORICO_KEY = 'programmi_byd_viaggio_storico';
+
+        function raccogliStato() {
+            return {
+                distanceInput: els.distanceInput.value,
+                distanceSlider: els.distanceSlider.value,
+                batteryCapacity: els.batteryCapacity.value,
+                baseConsumption: els.baseConsumption.value,
+                startSocSlider: els.startSocSlider.value,
+                minStopSocInput: els.minStopSocInput.value,
+                chargerPowerSelect: els.chargerPowerSelect.value,
+                chargeStrategy: getRadioValue('chargeStrategy'),
+                customTargetSlider: els.customTargetSlider.value,
+                tempSlider: els.tempSlider.value,
+                hvacMode: getRadioValue('hvacMode'),
+                routeType: getRadioValue('routeType'),
+                driveMode: getRadioValue('driveMode'),
+                loadMode: getRadioValue('loadMode'),
+                homePrice: els.homePrice.value,
+                publicPrice: els.publicPrice.value,
+                gasPrice: els.gasPrice.value,
+                gasEfficiency: els.gasEfficiency.value
+            };
+        }
+
+        function applicaStato(s) {
+            if (!s) return;
+            if (s.distanceInput !== undefined) els.distanceInput.value = s.distanceInput;
+            if (s.distanceSlider !== undefined) els.distanceSlider.value = s.distanceSlider;
+            if (s.batteryCapacity !== undefined) els.batteryCapacity.value = s.batteryCapacity;
+            if (s.baseConsumption !== undefined) els.baseConsumption.value = s.baseConsumption;
+            if (s.startSocSlider !== undefined) els.startSocSlider.value = s.startSocSlider;
+            if (s.minStopSocInput !== undefined) els.minStopSocInput.value = s.minStopSocInput;
+            if (s.chargerPowerSelect !== undefined) els.chargerPowerSelect.value = s.chargerPowerSelect;
+            if (s.chargeStrategy !== undefined && s.chargeStrategy) {
+                const r = document.querySelector(`input[name="chargeStrategy"][value="${s.chargeStrategy}"]`);
+                if (r) r.checked = true;
+            }
+            if (s.customTargetSlider !== undefined) els.customTargetSlider.value = s.customTargetSlider;
+            if (s.tempSlider !== undefined) els.tempSlider.value = s.tempSlider;
+            if (s.hvacMode !== undefined && s.hvacMode) {
+                const r = document.querySelector(`input[name="hvacMode"][value="${s.hvacMode}"]`);
+                if (r) r.checked = true;
+            }
+            if (s.routeType !== undefined && s.routeType) {
+                const r = document.querySelector(`input[name="routeType"][value="${s.routeType}"]`);
+                if (r) r.checked = true;
+            }
+            if (s.driveMode !== undefined && s.driveMode) {
+                const r = document.querySelector(`input[name="driveMode"][value="${s.driveMode}"]`);
+                if (r) r.checked = true;
+            }
+            if (s.loadMode !== undefined && s.loadMode) {
+                const r = document.querySelector(`input[name="loadMode"][value="${s.loadMode}"]`);
+                if (r) r.checked = true;
+            }
+            if (s.homePrice !== undefined) els.homePrice.value = s.homePrice;
+            if (s.publicPrice !== undefined) els.publicPrice.value = s.publicPrice;
+            if (s.gasPrice !== undefined) els.gasPrice.value = s.gasPrice;
+            if (s.gasEfficiency !== undefined) els.gasEfficiency.value = s.gasEfficiency;
+        }
+
+        function salvaStatoLocale() {
+            try {
+                const payload = {
+                    app: 'byd_viaggio',
+                    version: 1,
+                    savedAt: new Date().toISOString(),
+                    data: raccogliStato()
+                };
+                localStorage.setItem(LS_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function caricaStatoLocale() {
+            try {
+                const raw = localStorage.getItem(LS_KEY);
+                if (!raw) return false;
+                const payload = JSON.parse(raw);
+                if (payload && payload.data) {
+                    applicaStato(payload.data);
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function leggiStorico() {
+            try {
+                const raw = localStorage.getItem(LS_STORICO_KEY);
+                if (!raw) return [];
+                const arr = JSON.parse(raw);
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) { return []; }
+        }
+
+        function aggiungiStorico() {
+            try {
+                const storico = leggiStorico();
+                storico.push({
+                    timestamp: new Date().toISOString(),
+                    data: raccogliStato(),
+                    report: lastGeneratedReport
+                });
+                if (storico.length > 50) storico.splice(0, storico.length - 50);
+                localStorage.setItem(LS_STORICO_KEY, JSON.stringify(storico));
+            } catch (e) {}
+        }
+
+        function esportaJSON() {
+            const payload = {
+                app: 'byd_viaggio',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                statoCorrente: {
+                    savedAt: new Date().toISOString(),
+                    data: raccogliStato()
+                },
+                storico: leggiStorico()
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `byd_viaggio_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup esportato con successo!', 'fa-download text-emerald-400');
+        }
+
+        function importaJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const importedState = data.statoCorrente || data;
+                    const importedStorico = data.storico || [];
+                    const importedTs = importedState.savedAt || data.exportedAt || '1970-01-01T00:00:00.000Z';
+
+                    let localTs = '1970-01-01T00:00:00.000Z';
+                    try {
+                        const localRaw = localStorage.getItem(LS_KEY);
+                        if (localRaw) localTs = JSON.parse(localRaw).savedAt || localTs;
+                    } catch (err) {}
+
+                    const proceed = () => {
+                        if (importedState.data) {
+                            applicaStato(importedState.data);
+                            try {
+                                localStorage.setItem(LS_KEY, JSON.stringify({
+                                    app: 'byd_viaggio',
+                                    version: 1,
+                                    savedAt: importedTs,
+                                    data: importedState.data
+                                }));
+                            } catch (err) {}
+                        }
+                        if (Array.isArray(importedStorico) && importedStorico.length > 0) {
+                            try {
+                                const existing = leggiStorico();
+                                const merged = existing.concat(importedStorico);
+                                localStorage.setItem(LS_STORICO_KEY, JSON.stringify(merged.slice(-50)));
+                            } catch (err) {}
+                        }
+                        calculateTrip();
+                        showToast('Dati importati con successo!', 'fa-upload text-sky-400');
+                    };
+
+                    if (new Date(importedTs) < new Date(localTs)) {
+                        if (confirm('I dati nel browser sono più recenti di quelli nel file. Importare comunque sovrascrivendo lo stato locale?')) {
+                            proceed();
+                        }
+                    } else {
+                        proceed();
+                    }
+                } catch (err) {
+                    alert('File JSON non valido.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        let saveTimeout;
+        function scheduleSave() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                salvaStatoLocale();
+                aggiungiStorico();
+            }, 800);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const loaded = caricaStatoLocale();
+            calculateTrip();
+            if (loaded) showToast('Stato precedente ripristinato da questo browser.', 'fa-clock-rotate-left text-[#00C2FF]');
+        });
+
+        interactiveInputs.forEach(input => input.addEventListener('input', () => { calculateTrip(); scheduleSave(); }));
+        document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', () => { calculateTrip(); scheduleSave(); }));
+        els.distanceSlider.addEventListener('input', (e) => {
+            els.distanceInput.value = e.target.value;
+            calculateTrip();
+            scheduleSave();
+        });
+        els.distanceInput.addEventListener('input', (e) => {
+            const val = Math.min(2000, Math.max(1, parseFloat(e.target.value) || 1));
+            els.distanceSlider.value = Math.min(1200, val);
+            calculateTrip();
+            scheduleSave();
+        });
     </script>
 </body>
 </html>

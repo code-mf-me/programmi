@@ -7,7 +7,7 @@ Questo file documenta ciò che **non** è stato cambiato durante la migrazione f
 - [ ] Valutare un collegamento «Torna alla home» in ogni programma, con stile condiviso ed esclusione dalla stampa, senza alterare layout o script esistenti.
 - [ ] Eseguire test completi su Chrome, Edge, Firefox e Safari, desktop e mobile, inclusi download, upload e stampa.
 - [ ] Verificare l'accessibilità: etichette degli slider, navigazione da tastiera, focus, contrasti e annunci dinamici.
-- [ ] Decidere se introdurre persistenza locale dei dati; attualmente nessun programma salva automaticamente lo stato al reload.
+- [x] Decidere se introdurre persistenza locale dei dati; dal 2026-12-27 tutti i programmi salvano automaticamente lo stato in `localStorage` con storico ed export/import JSON con confronto timestamp.
 - [ ] Valutare redirect dai vecchi URL, se esistono segnalibri o collegamenti esterni.
 - [ ] Revisionare privacy, marche e diciture di non affiliazione prima di una pubblicazione pubblica.
 - [ ] Valutare un disclaimer più specifico per simulazioni finanziarie, tariffarie e di ricarica EV.

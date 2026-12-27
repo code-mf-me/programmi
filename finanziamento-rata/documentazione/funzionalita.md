@@ -64,9 +64,9 @@ I valori letti dai campi sono normalizzati con limitazione inferiore: rata ≥ 0
 # Dati, export e dipendenze
 
 - **Dati trattati**: solo i quattro parametri numerici inseriti dall'utente; nessun dato personale, nessun dato di conto o di identità. I valori iniziali sono costanti nel sorgente.
-- **Persistenza**: assente. Nessuno stato è salvato (nessun `localStorage` o cookie); al ricaricamento della pagina si ripristina lo scenario iniziale. La struttura dati del piano (`datiPiano`) risiede solo in memoria.
-- **Import**: assente, nessun caricamento di file.
-- **Export**: un solo file esportato, il CSV del piano di ammortamento **sul TAN** (`piano_ammortamento_da_rata.csv`), con intestazione `Rata;Importo Rata;Quota Capitale;Quota Interessi;Capitale Residuo`, separatore `;`, decimali con virgola e due cifre decimali; generato come Blob `text/csv;charset=utf-8` senza BOM e scaricato tramite Object URL non rilasciato esplicitamente. Non sono esportati parametri, KPI o un piano sul TAEG.
+- **Persistenza**: `localStorage` con chiave `programmi_finanziamento_rata_state` (stato corrente con timestamp) e `programmi_finanziamento_rata_storico` (array degli ultimi 50 stati con timestamp). Salvataggio automatico con debounce 800 ms; ripristino all'avvio.
+- **Import**: file JSON con stato corrente e storico; se il timestamp del file è precedente a quello in `localStorage`, viene chiesta conferma prima di sovrascrivere.
+- **Export**: CSV del piano TAN (`piano_ammortamento_da_rata.csv`) e JSON completo (`finanziamento_rata_backup_<data>.json`) con stato corrente + storico.
 - **Stampa**: `window.print()` con CSS di stampa dedicato; nessun export PDF diretto.
 - **Dipendenze e risorse esterne**: nessuna. CSS e JavaScript sono inline, i font sono di sistema, non esistono CDN, richieste di rete, immagini o altre risorse esterne.
 

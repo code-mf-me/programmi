@@ -88,8 +88,8 @@ Valori predefiniti all'apertura (e dopo Reset), non relativi a dati personali: 4
 # Dati, export e dipendenze
 
 - **Dati trattati**: nessuno dato personale, nessun POD, nessuna lettura di contatori; solo parametri tecnici e tariffari inseriti dall'utente, mantenuti esclusivamente in memoria.
-- **Persistenza**: assente. Lo stato non viene salvato (nessun `localStorage`/cookie) e va perso al ricaricamento della pagina; esiste solo il ripristino manuale tramite Reset.
-- **Export/import**: nessun export su file e nessun import. L'unica forma di esportazione è la **copia negli appunti** del report testuale del piano viaggio. Non è prevista alcuna funzione di stampa dedicata (nessun foglio di stile `@media print`).
+- **Persistenza**: `localStorage` con chiave `programmi_byd_viaggio_state` (stato corrente con timestamp) e `programmi_byd_viaggio_storico` (array degli ultimi 50 stati con report). Salvataggio automatico con debounce 800 ms dopo ogni modifica; ripristino all'avvio se presente.
+- **Export/import**: oltre alla copia negli appunti del report, è ora disponibile **Esporta JSON** (stato corrente + storico, nome `byd_viaggio_backup_<data>.json`) e **Importa JSON** con confronto timestamp: se il file è più vecchio del localStorage, viene chiesta conferma prima di sovrascrivere.
 - **Risorse esterne** (caricate via CDN al caricamento della pagina):
   - Tailwind CSS da `cdn.tailwindcss.com` (script, versione non fissata) con configurazione inline del tema;
   - Google Fonts: font Inter e JetBrains Mono;

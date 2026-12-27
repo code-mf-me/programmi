@@ -655,6 +655,9 @@
           <div class="section-title" style="margin-bottom: 0;">3. Piano di Ammortamento Rata per Rata</div>
           <div class="btn-group no-print">
             <button class="btn btn-outline" onclick="esportaCSV()">Esporta Excel (CSV)</button>
+            <button class="btn btn-outline" onclick="esportaJSON()">Esporta JSON</button>
+            <button class="btn btn-outline" onclick="document.getElementById('importFileInput').click()">Importa JSON</button>
+            <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importaJSON(event)">
             <button class="btn btn-primary" onclick="window.print()">Stampa / Salva PDF</button>
           </div>
         </div>
@@ -814,14 +817,6 @@
     document.getElementById('incidenza-totale').textContent = `Costo globale prestito: ${formattaEuro(interessiECostiTaeg)}`;
   }
 
-  Object.keys(inputs).forEach(key => {
-    inputs[key].addEventListener('input', aggiornaTutto);
-    ranges[key].addEventListener('input', () => {
-      inputs[key].value = ranges[key].value;
-      aggiornaTutto();
-    });
-  });
-
   function esportaCSV() {
     let csv = "Rata;Importo Rata;Quota Capitale;Quota Interessi;Capitale Residuo\n";
     datiPiano.forEach(r => {
@@ -834,6 +829,164 @@
     link.click();
   }
 
+  const LS_KEY = 'programmi_finanziamento_capitale_state';
+  const LS_STORICO_KEY = 'programmi_finanziamento_capitale_storico';
+
+  function raccogliStato() {
+    return {
+      importo: inputs.importo.value,
+      mesi: inputs.mesi.value,
+      tan: inputs.tan.value,
+      taeg: inputs.taeg.value
+    };
+  }
+
+  function applicaStato(s) {
+    if (!s) return;
+    if (s.importo !== undefined) inputs.importo.value = s.importo;
+    if (s.mesi !== undefined) inputs.mesi.value = s.mesi;
+    if (s.tan !== undefined) inputs.tan.value = s.tan;
+    if (s.taeg !== undefined) inputs.taeg.value = s.taeg;
+  }
+
+  function salvaStatoLocale() {
+    try {
+      const payload = {
+        app: 'finanziamento_capitale',
+        version: 1,
+        savedAt: new Date().toISOString(),
+        data: raccogliStato()
+      };
+      localStorage.setItem(LS_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function caricaStatoLocale() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return false;
+      const payload = JSON.parse(raw);
+      if (payload && payload.data) {
+        applicaStato(payload.data);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function leggiStorico() {
+    try {
+      const raw = localStorage.getItem(LS_STORICO_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function aggiungiStorico() {
+    try {
+      const storico = leggiStorico();
+      storico.push({
+        timestamp: new Date().toISOString(),
+        data: raccogliStato()
+      });
+      if (storico.length > 50) storico.splice(0, storico.length - 50);
+      localStorage.setItem(LS_STORICO_KEY, JSON.stringify(storico));
+    } catch (e) {}
+  }
+
+  function esportaJSON() {
+    const payload = {
+      app: 'finanziamento_capitale',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      statoCorrente: {
+        savedAt: new Date().toISOString(),
+        data: raccogliStato()
+      },
+      storico: leggiStorico()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `finanziamento_capitale_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+  }
+
+  function importaJSON(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        const importedState = data.statoCorrente || data;
+        const importedStorico = data.storico || [];
+        const importedTs = importedState.savedAt || data.exportedAt || '1970-01-01T00:00:00.000Z';
+
+        let localTs = '1970-01-01T00:00:00.000Z';
+        try {
+          const localRaw = localStorage.getItem(LS_KEY);
+          if (localRaw) localTs = JSON.parse(localRaw).savedAt || localTs;
+        } catch (err) {}
+
+        const proceed = () => {
+          if (importedState.data) {
+            applicaStato(importedState.data);
+            try {
+              localStorage.setItem(LS_KEY, JSON.stringify({
+                app: 'finanziamento_capitale',
+                version: 1,
+                savedAt: importedTs,
+                data: importedState.data
+              }));
+            } catch (err) {}
+          }
+          if (Array.isArray(importedStorico) && importedStorico.length > 0) {
+            try {
+              const existing = leggiStorico();
+              const merged = existing.concat(importedStorico);
+              localStorage.setItem(LS_STORICO_KEY, JSON.stringify(merged.slice(-50)));
+            } catch (err) {}
+          }
+          aggiornaTutto();
+        };
+
+        if (new Date(importedTs) < new Date(localTs)) {
+          if (confirm('I dati nel browser sono più recenti di quelli nel file. Importare comunque sovrascrivendo lo stato locale?')) {
+            proceed();
+          }
+        } else {
+          proceed();
+        }
+      } catch (err) {
+        alert('File JSON non valido.');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  let saveTimeout;
+  function scheduleSave() {
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(() => {
+      salvaStatoLocale();
+      aggiungiStorico();
+    }, 800);
+  }
+
+  Object.keys(inputs).forEach(key => {
+    inputs[key].addEventListener('input', () => { aggiornaTutto(); scheduleSave(); });
+    ranges[key].addEventListener('input', () => {
+      inputs[key].value = ranges[key].value;
+      aggiornaTutto();
+      scheduleSave();
+    });
+  });
+
+  caricaStatoLocale();
   aggiornaTutto();
 </script>
 

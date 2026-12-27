@@ -1141,7 +1141,14 @@
     var meseTesto = (document.getElementById("meseRiferimento").value || "").trim();
     var intestazioneMese = meseTesto ? meseTesto : "Non specificato";
     var dataOra = new Date().toLocaleString("it-IT");
-    var statoJson = JSON.stringify(raccogliDatiStato());
+    var statoCompleto = {
+      app: "bolletta_dolomiti",
+      version: 2,
+      savedAt: new Date().toISOString(),
+      dati: raccogliDatiStato(),
+      storico: leggiStorico()
+    };
+    var statoJson = JSON.stringify(statoCompleto);
 
     var righe = [
       "DOLOMITI ENERGIA — RIEPILOGO CALCOLO BOLLETTA LUCE",
@@ -1199,23 +1206,61 @@
       var testo = String(e.target.result || "");
       var marker = "[DATI_APP_JSON]";
       var idx = testo.indexOf(marker);
+      var dati = null;
 
       if (idx !== -1) {
         var parteJson = testo.slice(idx + marker.length).trim();
         var nl = parteJson.indexOf("\n");
         if (nl !== -1) parteJson = parteJson.slice(0, nl).trim();
         try {
-          var dati = JSON.parse(parteJson);
-          applicaDatiStato(dati);
-          return;
+          dati = JSON.parse(parteJson);
         } catch (err) {}
       }
 
+      if (!dati) {
+        try {
+          dati = JSON.parse(testo.trim());
+        } catch (err2) {
+          alert("File non reconnu: seleziona un file salvato con il pulsante 'Salva File'.");
+          return;
+        }
+      }
+
+      var datiStato = dati.dati || dati;
+      var storicoImport = Array.isArray(dati.storico) ? dati.storico : [];
+      var importedTs = dati.savedAt || "1970-01-01T00:00:00.000Z";
+
+      var localTs = "1970-01-01T00:00:00.000Z";
       try {
-        var diretto = JSON.parse(testo.trim());
-        applicaDatiStato(diretto);
-      } catch (err2) {
-        alert("File non riconosciuto: seleziona un file salvato con il pulsante 'Salva File'.");
+        var localRaw = localStorage.getItem(LS_KEY);
+        if (localRaw) localTs = JSON.parse(localRaw).savedAt || localTs;
+      } catch (err3) {}
+
+      var applica = function() {
+        applicaDatiStato(datiStato);
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify({
+            app: "bolletta_dolomiti",
+            version: 2,
+            savedAt: importedTs,
+            dati: datiStato
+          }));
+        } catch (err4) {}
+        if (storicoImport.length > 0) {
+          try {
+            var existing = leggiStorico();
+            var merged = existing.concat(storicoImport);
+            localStorage.setItem(LS_STORICO_KEY, JSON.stringify(merged.slice(-50)));
+          } catch (err5) {}
+        }
+      };
+
+      if (new Date(importedTs) < new Date(localTs)) {
+        if (confirm("I dati salvati in questo browser sono più recenti del file che stai importando. Importare comunque sovrascrivendo lo stato locale?")) {
+          applica();
+        }
+      } else {
+        applica();
       }
     };
     reader.readAsText(file, "utf-8");
@@ -1261,6 +1306,83 @@
     calcolaDaLetture();
   }
 
+  var LS_KEY = "programmi_bolletta_dolomiti_state";
+  var LS_STORICO_KEY = "programmi_bolletta_dolomiti_storico";
+
+  function salvaStatoLocale() {
+    try {
+      var payload = {
+        app: "bolletta_dolomiti",
+        version: 2,
+        savedAt: new Date().toISOString(),
+        dati: raccogliDatiStato()
+      };
+      localStorage.setItem(LS_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function caricaStatoLocale() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return false;
+      var payload = JSON.parse(raw);
+      if (payload && payload.dati) {
+        applicaDatiStato(payload.dati);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function leggiStorico() {
+    try {
+      var raw = localStorage.getItem(LS_STORICO_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function aggiungiStorico() {
+    try {
+      var storico = leggiStorico();
+      storico.push({
+        timestamp: new Date().toISOString(),
+        dati: raccogliDatiStato()
+      });
+      if (storico.length > 50) storico.splice(0, storico.length - 50);
+      localStorage.setItem(LS_STORICO_KEY, JSON.stringify(storico));
+    } catch (e) {}
+  }
+
+  var saveTimeout;
+  function scheduleSave() {
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(function () {
+      salvaStatoLocale();
+      aggiungiStorico();
+    }, 800);
+  }
+
+  watchAllInputs();
+
+  function watchAllInputs() {
+    var ids = [
+      "meseRiferimento", "precF1", "precF2", "precF3", "corrF1", "corrF2", "corrF3",
+      "kwh1", "kwh2", "pEnergia", "pDisp", "pReteKwh", "pAsos", "pArim", "pAccisa",
+      "fEnergia", "fRete", "ivaPerc", "kwPotenza", "pPotenza", "canoneTv"
+    ];
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", scheduleSave);
+      el.addEventListener("change", scheduleSave);
+    });
+    document.getElementById("btn1Mese").addEventListener("click", scheduleSave);
+    document.getElementById("btn2Mesi").addEventListener("click", scheduleSave);
+  }
+
+  caricaStatoLocale();
   calcolaDaLetture();
 </script>
 
