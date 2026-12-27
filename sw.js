@@ -3,7 +3,7 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './assets/home.css',
-  './assets/manifest.webmanifest',
+  './manifest.webmanifest',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png'
