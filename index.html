@@ -6,6 +6,12 @@
   <meta name="description" content="Raccolta di simulatori e strumenti personali: viaggio elettrico, finanziamenti e bollette luce.">
   <title>Programmi — Strumenti e simulatori</title>
   <link rel="stylesheet" href="assets/home.css">
+  <link rel="manifest" href="assets/manifest.webmanifest">
+  <meta name="theme-color" content="#14213d">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
   <header class="hero">
@@ -88,5 +94,14 @@
       <p>I calcoli vengono eseguiti localmente nel browser. I risultati sono simulazioni indicative, non preventivi o documenti ufficiali dei fornitori citati.</p>
     </div>
   </footer>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(error => {
+          console.warn('Service worker non registrato:', error);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
