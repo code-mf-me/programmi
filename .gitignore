@@ -9,3 +9,8 @@ piano_ammortamento*.csv
 
 # File di sistema
 .DS_Store
+
+# Dipendenze e output dei test
+node_modules/
+test-results/
+playwright-report/

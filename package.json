@@ -1,0 +1,22 @@
+{
+  "name": "programmi-github-pages",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sito statico e test di regressione per i programmi personali.",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "serve": "node tests/server.mjs",
+    "test": "playwright test",
+    "test:static": "playwright test tests/structure.spec.mjs tests/okf.spec.mjs",
+    "test:browser": "playwright test tests/programs",
+    "test:compare": "playwright test tests/compare"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "yaml": "2.9.1"
+  }
+}

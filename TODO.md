@@ -47,25 +47,25 @@ Questo file documenta ciò che **non** è stato cambiato durante la migrazione f
 
 ## Bolletta Eni — `bolletta-eni/`
 
-- [ ] Riconciliare la pagina 2 statica con i valori calcolati dal JavaScript: con i valori iniziali alcuni importi differiscono, incluso il totale di 84,10 € statico contro 84,14 € calcolato.
+- [ ] Riconciliare la pagina 2 statica con i valori calcolati dal JavaScript: con i valori iniziali alcuni importi differiscono, incluso il totale statico contro quello calcolato, con scostamento di pochi centesimi.
 - [ ] Verificare con la bolletta originale quale regola di arrotondamento sia autoritativa prima di modificare le formule.
-- [ ] Chiarire il caso speciale codificato direttamente che ripartisce 173 kWh in 79/94 e la divisione generica approssimativa a metà del bimestre.
+- [ ] Chiarire il caso speciale codificato direttamente che ripartisce i kWh nei due mesi e la divisione generica approssimativa a metà del bimestre.
 - [ ] Decidere se la pagina 2 deve restare una fotografia statica oppure aggiornarsi con consumi e tariffe simulati.
 - [ ] Aggiornare eventualmente le etichette dei mesi e le tariffe nelle opzioni del select quando cambiano i parametri.
 - [ ] Chiarire se «Ripristina Dati PDF» deve cancellare anche il campo mese/periodo, oggi conservato.
 - [ ] Aggiungere validazione di `app`, `version`, tipi e schema nei JSON importati, ripristino dello stato precedente in caso di errore e gestore `reader.onerror`.
 - [ ] Valutare la gestione di letture negative, azzeramento del contatore e coerenza tra kWh manuali e badge dei contatori.
 - [ ] Verificare la stampa A4 con `zoom`, due pagine e pagina 2 statica su tutti i browser supportati.
-- [ ] Revisionare i dati preimpostati prima di ogni futura condivisione pubblica, senza modificare la scelta attuale di pubblicazione.
+- [ ] Evitare la duplicazione dei dati preimpostati in documentazione e test, usando esempi sintetici.
 
 ## Bolletta Dolomiti — `bolletta-dolomiti/`
 
 - [ ] Correggere il ripristino: dopo una simulazione a 2 mesi con `kwh2` valorizzato, il vecchio valore può riapparire passando nuovamente a 2 mesi.
 - [ ] Implementare un vero parser CSV oppure rimuovere `.csv` dal selettore; attualmente sono supportati il formato `.txt` esportato e JSON diretto.
 - [ ] Validare il JSON importato: tipi mancanti o errati e `Boolean("false")` possono produrre stati inattesi.
-- [ ] Chiarire il fattore 199,6 g/kWh e la dicitura CO₂ «risparmiata»: il codice calcola una CO₂ associata ai kWh consumati, senza un valore di riferimento.
-- [ ] Verificare valori «Ott 2026», canone TV, IVA, tariffe e regole di arrotondamento con una bolletta reale.
+- [ ] Chiarire il fattore CO₂ usato nel codice e la dicitura «risparmiata»: il codice calcola una CO₂ associata ai kWh consumati, senza un valore di riferimento.
+- [ ] Verificare scenario tariffario iniziale, canone TV, IVA, tariffe e regole di arrotondamento con una bolletta reale.
 - [ ] Valutare la gestione dell'azzeramento del contatore e avvisi per letture attuali inferiori alle precedenti.
 - [ ] Sincronizzare eventuali modifiche ai valori iniziali duplicati tra HTML, funzione di ripristino ed esportazione.
 - [ ] Verificare layout di stampa, download con mesi accentati e comportamento su browser mobile.
-- [ ] Revisionare POD, letture e dati contrattuali prima di ogni futura condivisione pubblica, senza modificare la scelta attuale di pubblicazione.
+- [ ] Evitare la duplicazione di POD, letture e dati contrattuali in documentazione e test, usando esempi sintetici.
