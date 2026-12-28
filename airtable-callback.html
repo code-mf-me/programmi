@@ -76,14 +76,14 @@
       }
       fetch('https://airtable.com/oauth2/v1/token', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
           grant_type: 'authorization_code',
           code: code,
           redirect_uri: callbackUrl,
           client_id: clientId,
           code_verifier: verifier
-        })
+        }).toString()
       }).then(function (response) {
         if (!response.ok) throw new Error('Scambio del codice non riuscito (HTTP ' + response.status + ').');
         return response.json();
@@ -100,7 +100,11 @@
         message.textContent = 'Connessione riuscita! I tuoi dati verranno sincronizzati.';
         goHome(1500);
       }).catch(function (err) {
-        fail(String(err && err.message || err));
+        var msg = String(err && err.message || err);
+        if (msg === 'Failed to fetch') {
+          msg = 'Impossibile contattare il server Airtable (problema di rete o CORS). Verifica la connessione e riprova.';
+        }
+        fail(msg);
       });
     })();
   </script>

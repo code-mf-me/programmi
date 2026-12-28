@@ -153,8 +153,8 @@
     if (token) {
       fetch(REVOKE_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ client_id: clientId(), token: token })
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ client_id: clientId(), token: token }).toString()
       }).catch(function () {});
     }
   }
@@ -181,12 +181,12 @@
     }
     return fetch(TOKEN_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
         grant_type: 'refresh_token',
         refresh_token: refreshToken,
         client_id: clientId()
-      })
+      }).toString()
     }).then(function (response) {
       if (!response.ok) throw new Error('refresh failed');
       return response.json();
