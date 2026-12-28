@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var AIRTABLE_CLIENT_ID_DEFAULT = '';
+  var AIRTABLE_CLIENT_ID_DEFAULT = '314da212-270b-4848-b049-427b4d078dc3';
   var SCOPES = 'data.records:read data.records:write schema.bases:read';
   var API_BASE = 'https://api.airtable.com/v0';
   var AUTHORIZE_URL = 'https://airtable.com/oauth2/v1/authorize';
