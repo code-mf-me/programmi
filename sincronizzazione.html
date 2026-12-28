@@ -36,9 +36,13 @@
       <h2>1. Crea il progetto Supabase (una volta sola)</h2>
       <ol>
         <li>Vai su <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a> → <strong>«New project»</strong>, nome: <code>programmi</code>, password del DB a scelta.</li>
-        <li>Nel progetto: <strong>SQL Editor</strong> → incolla ed esegui questo script:</li>
+        <li>Collega il repository GitHub dalle impostazioni del progetto: le migrazioni in <code>supabase/migrations/</code> vengono applicate automaticamente a ogni push (tabella <code>simulazioni</code> + policy RLS già pronte).</li>
+        <li><strong>Authentication → URL Configuration</strong>: aggiungi <code>https://code-mf-me.github.io</code> negli <em>Site URL / Redirect URLs</em>.</li>
+        <li><strong>Project Settings → API</strong>: copia <em>Project URL</em> e <em>anon public key</em> e incollali qui sotto.</li>
       </ol>
-      <pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;"><code>create table if not exists simulazioni (
+      <details style="margin-top:8px;">
+        <summary class="note">Migrazione SQL manuale (solo se il collegamento GitHub non è attivo)</summary>
+        <pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;margin-top:8px;"><code>create table if not exists simulazioni (
   id bigint generated always as identity primary key,
   user_id uuid references auth.users(id) default auth.uid(),
   app text not null,
@@ -50,13 +54,9 @@
 );
 create unique index if not exists simulazioni_user_app on simulazioni(user_id, app);
 alter table simulazioni enable row level security;
-drop policy if exists "solo i miei dati" on simulazioni;
 create policy "solo i miei dati" on simulazioni
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);</code></pre>
-      <ol start="3">
-        <li><strong>Authentication → URL Configuration</strong>: aggiungi <code>https://code-mf-me.github.io</code> negli <em>Site URL / Redirect URLs</em>.</li>
-        <li><strong>Project Settings → API</strong>: copia <em>Project URL</em> e <em>anon public key</em>.</li>
-      </ol>
+      </details>
     </section>
 
     <section>
