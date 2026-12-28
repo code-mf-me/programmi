@@ -84,7 +84,7 @@
       });
       return;
     }
-    window.location.href = 'sincronizzazione.html';
+    window.location.href = '../sincronizzazione.html';
   }
 
   function disconnect() {

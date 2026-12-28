@@ -115,7 +115,7 @@
     var c = getClient();
     if (!c) {
       window.alert('Configura prima URL e chiave anon del progetto Supabase dalla pagina di sincronizzazione.');
-      location.href = 'sincronizzazione.html';
+      location.href = '../sincronizzazione.html';
       return Promise.resolve(false);
     }
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
