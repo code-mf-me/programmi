@@ -65,6 +65,13 @@
   function setStatus(next) {
     status = next;
     renderWidget();
+    emitStatus();
+  }
+
+  function emitStatus() {
+    document.dispatchEvent(new CustomEvent('airtable:status', {
+      detail: { status: currentStatus(), connected: isConnected() }
+    }));
   }
 
   function currentStatus() {
@@ -395,6 +402,7 @@
 
   function buildWidget() {
     if (widget || !document.body) return;
+    if (document.querySelector('[data-airtable-sync-mount]')) return;
     widget = document.createElement('div');
     widget.setAttribute('data-airtable-widget', '');
     var mount = document.querySelector('[data-airtable-sync-mount]');
@@ -434,7 +442,8 @@
     sync: sync,
     onLocalSave: onLocalSave,
     status: currentStatus,
-    isConnected: isConnected
+    isConnected: isConnected,
+    labels: STATUS_LABELS
   };
 
   if (document.readyState === 'loading') {
@@ -447,11 +456,14 @@
     buildWidget();
     window.addEventListener('online', function () {
       renderWidget();
+      emitStatus();
       if (isConnected() && appSlug) sync();
     });
     window.addEventListener('offline', function () {
       renderWidget();
+      emitStatus();
     });
     if (isConnected() && appSlug) sync();
+    emitStatus();
   }
 })();

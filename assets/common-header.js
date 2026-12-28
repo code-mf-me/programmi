@@ -2,7 +2,17 @@
   const CONN_KEY = 'programmi_airtable_token';
   const CONN_STATE_KEY = 'programmi_conn_state';
 
+  function at() { return window.AirtableSync || null; }
+
   function getConnState() {
+    const a = at();
+    if (a && typeof a.status === 'function') {
+      const s = a.status();
+      if (s === 'synced') return 'connected';
+      if (s === 'syncing') return 'syncing';
+      if (s === 'offline') return 'offline';
+      return 'disconnected';
+    }
     try {
       const token = localStorage.getItem(CONN_KEY);
       if (!token) return 'disconnected';
@@ -20,6 +30,11 @@
   }
 
   function statusLabel(state) {
+    const a = at();
+    if (a && a.labels) {
+      const raw = a.status();
+      if (a.labels[raw]) return a.labels[raw];
+    }
     switch (state) {
       case 'connected': return 'Sincronizzato';
       case 'syncing': return 'Sincronizzazione...';
@@ -29,7 +44,8 @@
   }
 
   function updateConnUI() {
-    const state = navigator.onLine ? getConnState() : 'offline';
+    const a = at();
+    const state = (typeof navigator !== 'undefined' && navigator.onLine === false && !a) ? 'offline' : getConnState();
     const dot = document.getElementById('ch-conn-dot');
     const label = document.getElementById('ch-conn-label');
     if (dot) { dot.className = 'ch-dot ' + state; }
@@ -37,14 +53,14 @@
 
     const menu = document.getElementById('ch-conn-menu');
     if (!menu) return;
-    const isConnected = state === 'connected' || state === 'syncing';
+    const connected = a ? a.isConnected() : state === 'connected' || state === 'syncing';
     const connectBtn = document.getElementById('ch-conn-connect');
     const disconnectBtn = document.getElementById('ch-conn-disconnect');
     const info = document.getElementById('ch-conn-info');
-    if (connectBtn) connectBtn.style.display = isConnected ? 'none' : 'flex';
-    if (disconnectBtn) disconnectBtn.style.display = isConnected ? 'flex' : 'none';
+    if (connectBtn) connectBtn.style.display = connected ? 'none' : 'flex';
+    if (disconnectBtn) disconnectBtn.style.display = connected ? 'flex' : 'none';
     if (info) {
-      info.textContent = isConnected
+      info.textContent = connected
         ? 'I tuoi dati sono sincronizzati con la tua base Airtable personale via Google.'
         : 'Connetti il tuo account Google per sincronizzare i dati tra i dispositivi. Nessun altro vede i tuoi dati.';
     }
@@ -57,10 +73,14 @@
   }
 
   function connectGoogle() {
+    const a = at();
+    if (a && typeof a.connect === 'function') { a.connect(); return; }
     window.location.href = 'sincronizzazione.html';
   }
 
   function disconnect() {
+    const a = at();
+    if (a && typeof a.disconnect === 'function') { a.disconnect(); }
     try {
       localStorage.removeItem(CONN_KEY);
       localStorage.removeItem(CONN_STATE_KEY);
@@ -88,7 +108,7 @@
       '</div>' +
       '<div class="ch-right">' +
         '<div class="ch-actions">' + actionsHtml + '</div>' +
-        '<div class="ch-conn">' +
+        '<div class="ch-conn" data-airtable-sync-mount>' +
           '<button class="ch-conn-toggle" id="ch-conn-toggle" type="button">' +
             '<span class="ch-dot disconnected" id="ch-conn-dot"></span>' +
             '<span id="ch-conn-label">Non connesso</span>' +
@@ -128,6 +148,8 @@
 
     window.addEventListener('online', updateConnUI);
     window.addEventListener('offline', updateConnUI);
+    document.addEventListener('airtable:status', updateConnUI);
+    document.addEventListener('airtable:pull', updateConnUI);
     updateConnUI();
   };
 
