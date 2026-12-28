@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sincronizzazione cloud dei tuoi dati</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; line-height: 1.6; }
+    header { background: #14213d; color: #fff; padding: 24px 16px; text-align: center; }
+    header h1 { margin: 0 0 8px; font-size: 1.5rem; }
+    header a { color: #93c5fd; }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+    section { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    ol, ul { padding-left: 20px; }
+    code { background: #eef2ff; border-radius: 4px; padding: 1px 6px; font-size: .9em; }
+    label { display: block; font-weight: 600; margin: 12px 0 4px; }
+    input[type="text"] { width: 100%; max-width: 420px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: .95rem; }
+    button { padding: 10px 18px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-size: 1rem; cursor: pointer; margin-top: 12px; }
+    button.secondary { background: #64748b; }
+    .saved { color: #15803d; font-weight: 600; display: none; }
+    .note { font-size: .9rem; color: #475569; }
+    table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: left; }
+    th { background: #f1f5f9; }
+    @media print { header { color: #000; background: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sincronizzazione cloud via Airtable</h1>
+    <p>I tuoi dati, su tutti i tuoi dispositivi. <a href="index.html">← Torna alla home</a></p>
+  </header>
+  <main>
+    <section>
+      <h2>Cosa serve</h2>
+      <p>Ti serve solo un <strong>account Google gratuito</strong>. Nient'altro: nessuna registrazione sul sito, nessun server nostro.</p>
+      <ol>
+        <li>Premi <strong>«Connetti con Google»</strong> nell'angolo in alto a destra di qualsiasi simulatore (o qui sotto).</li>
+        <li>Vieni reindirizzato ad Airtable: accedi con Google e autorizza l'integrazione.</li>
+        <li>Duplica (o crea) la base <code>programmi-backup</code> nel tuo account Airtable, come descritto sotto.</li>
+        <li>Da quel momento i dati si sincronizzano automaticamente.</li>
+      </ol>
+      <div id="sync-widget" data-airtable-sync-mount></div>
+    </section>
+
+    <section>
+      <h2>Cosa si guadagna</h2>
+      <ul>
+        <li><strong>Dati sincronizzati</strong> tra PC, telefono e tablet: inizi una simulazione al computer e la ritrovi sul telefono.</li>
+        <li><strong>Backup automatico</strong>: una copia dei dati vive nella tua base Airtable, al sicuro anche se svuoti la cache del browser.</li>
+        <li><strong>Funziona anche offline</strong>: i dati si salvano comunque in locale (localStorage) e vengono sincronizzati appena torni online.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Privacy: nessun altro vede i tuoi dati</h2>
+      <p>La base Airtable è <strong>nel tuo account personale</strong>. Lo sviluppatore del sito <strong>non ha accesso</strong> ai tuoi dati. Le informazioni viaggiano solo tra il tuo browser e Airtable/Google, su connessioni cifrate HTTPS. Il token di accesso resta nel tuo browser.</p>
+    </section>
+
+    <section>
+      <h2>Cosa succede quando sei offline</h2>
+      <p>Nulla di preoccupante: i dati continuano a salvarsi in <code>localStorage</code> e l'indicatore mostra <em>«Offline — salvataggio solo locale»</em>. Quando la connessione torna, la sincronizzazione confronta i timestamp e allinea tutto automaticamente (invia i dati locali più recenti, scarica quelli remoti più recenti).</p>
+    </section>
+
+    <section>
+      <h2>Come preparare la base Airtable (una sola volta)</h2>
+      <ol>
+        <li>Connettiti con il pulsante qui sopra o da un simulatore.</li>
+        <li>Nel tuo account Airtable crea una base chiamata <code>programmi-backup</code> (o duplica il template, se disponibile, con il pulsante «Copia questa base nel tuo Airtable»).</li>
+        <li>Dentro la base crea una tabella chiamata <code>simulazioni</code> con questi campi:</li>
+      </ol>
+      <table>
+        <thead><tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr></thead>
+        <tbody>
+          <tr><td><code>app</code></td><td>Single select</td><td>Opzioni: <code>byd-viaggio</code>, <code>finanziamento-capitale</code>, <code>finanziamento-rata</code>, <code>bolletta-eni</code>, <code>bolletta-dolomiti</code></td></tr>
+          <tr><td><code>timestamp</code></td><td>Date (ISO 8601)</td><td>Data ultimo salvataggio</td></tr>
+          <tr><td><code>stato</code></td><td>Long text</td><td>JSON dello stato corrente del simulatore</td></tr>
+          <tr><td><code>storico</code></td><td>Long text</td><td>JSON degli ultimi 50 stati</td></tr>
+          <tr><td><code>versione</code></td><td>Number</td><td>Versione schema (attuale: 2)</td></tr>
+          <tr><td><code>dispositivo</code></td><td>Single select (opzionale)</td><td><code>desktop</code>, <code>mobile</code></td></tr>
+        </tbody>
+      </table>
+      <p>Se non trovi automaticamente la base, incolla qui il suo <strong>ID</strong> (dal menu «Help / API docs» della base o dall'URL, inizia con <code>app…</code>):</p>
+      <label for="base-id">ID base Airtable</label>
+      <input type="text" id="base-id" placeholder="appXXXXXXXXXXXXXX">
+      <label for="client-id">Client ID integrazione (una sola volta, se non già preconfigurato)</label>
+      <input type="text" id="client-id" placeholder="Crea l'integrazione su airtable.com/create/oauth e incolla qui il Client ID">
+      <p><button id="save-config" type="button">Salva configurazione</button> <span class="saved" id="saved-msg">Salvata ✓</span></p>
+      <p class="note">Per usare la sincronizzazione serve un'<strong>integrazione OAuth</strong> Airtable registrata con redirect URI <code>https://code-mf-me.github.io/programmi/airtable-callback.html</code> e scope <code>data.records:read data.records:write schema.bases:read</code>. Il Client ID è pubblico (non è un segreto): il flusso usa OAuth 2.0 con PKCE, quindi nessun client secret viene mai incluso nel frontend.</p>
+    </section>
+
+    <section>
+      <h2>Come disconnettere</h2>
+      <p>Premi <strong>«Disconnetti»</strong> nell'angolo in alto a destra di qualsiasi pagina. Per revocare definitivamente l'accesso vai su <a href="https://airtable.com/account" target="_blank" rel="noopener">airtable.com/account</a> → <em>Authorized integrations</em> e rimuovi l'integrazione. I dati restano salvati in locale nel browser.</p>
+    </section>
+  </main>
+  <script src="assets/airtable-sync.js" data-airtable-sync defer></script>
+  <script>
+    (function () {
+      'use strict';
+      var baseInput = document.getElementById('base-id');
+      var clientInput = document.getElementById('client-id');
+      var saved = document.getElementById('saved-msg');
+      try {
+        baseInput.value = localStorage.getItem('airtable_base_id') || '';
+        clientInput.value = localStorage.getItem('airtable_client_id') || '';
+      } catch (e) {}
+      document.getElementById('save-config').addEventListener('click', function () {
+        try {
+          if (baseInput.value.trim()) localStorage.setItem('airtable_base_id', baseInput.value.trim());
+          else localStorage.removeItem('airtable_base_id');
+          if (clientInput.value.trim()) localStorage.setItem('airtable_client_id', clientInput.value.trim());
+          else localStorage.removeItem('airtable_client_id');
+        } catch (e) {}
+        saved.style.display = 'inline';
+        setTimeout(function () { saved.style.display = 'none'; }, 2000);
+      });
+    })();
+  </script>
+</body>
+</html>

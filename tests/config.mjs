@@ -20,31 +20,31 @@ const definitions = [
     slug: 'byd-viaggio',
     title: 'BYD Dolphin Surf — Pianificatore viaggio',
     htmlTitle: 'BYD Dolphin Surf Comfort (43.2 kWh) - Pianificatore Viaggio & Soste EV',
-    sha256: 'b1e5b9b276443d22f5e1465a74d7e94fbe58c96bd8985007772b4e7b985d8908'
+    sha256: '0ce477ca132debf02f0937393d75dda2461daab7a1572d370290a1d966033c3e'
   },
   {
     slug: 'finanziamento-capitale',
     title: 'Simulatore finanziamento TAN & TAEG',
     htmlTitle: 'Simulatore Finanziamento Pro - TAN & TAEG',
-    sha256: '40c82270f87b3dc47ab763d5576927d0fc69c5caf4c54b5fb6cfd2eb8393eeb3'
+    sha256: 'b210da512f568311b358de62b9a5010b062f0d365acf6765897db23492fd0eaa'
   },
   {
     slug: 'finanziamento-rata',
     title: 'Calcolo finanziamento da rata',
     htmlTitle: 'Calcolo Finanziamento da Rata - TAN & TAEG',
-    sha256: '36c04fc25ff83599bb2715584a9e399868157437c4e4f10a0753d6caf30a1a82'
+    sha256: 'ac599fa4b3b568852c5ded760359536fea029cb56d300761f79225f2e2c736c3'
   },
   {
     slug: 'bolletta-eni',
     title: 'Simulatore bolletta Eni Plenitude',
     htmlTitle: 'Simulatore Bolletta Eni Plenitude',
-    sha256: 'feca12c5e6ba87f3004652d51114588ec9b97a4195948ea5e9795e00d2ce239a'
+    sha256: '1e1431573d364ba5bb58c59599eb160a93e36e5898ffff067468e2ece88614e0'
   },
   {
     slug: 'bolletta-dolomiti',
     title: 'Calcolo bollette luce Dolomiti Energia',
     htmlTitle: 'Dolomiti Energia — Calcolo Bollette Luce',
-    sha256: '251a3cc7d430a4eb72c5ea314ef081703a38d9db24efd8b173dfc017a500dfd5'
+    sha256: '305f8dee940e949e9bce878e1d2f48c3bf41ea04c032d2aef259c2eef3ac8843'
   }
 ];
 

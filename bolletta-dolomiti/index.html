@@ -935,6 +935,12 @@
   </div>
 </div>
 
+<script src="../assets/airtable-sync.js" data-app="bolletta-dolomiti" data-state-key="programmi_bolletta_dolomiti_state" data-storico-key="programmi_bolletta_dolomiti_storico" defer></script>
+<script>
+  document.addEventListener('airtable:pull', function (e) {
+    try { applicaDatiStato(e.detail.data); calcola(); } catch (err) {}
+  });
+</script>
 <script>
   var mesiSelezionati = 1;
 
@@ -1318,6 +1324,7 @@
         dati: raccogliDatiStato()
       };
       localStorage.setItem(LS_KEY, JSON.stringify(payload));
+      if (window.AirtableSync) window.AirtableSync.onLocalSave();
     } catch (e) {}
   }
 

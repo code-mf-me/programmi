@@ -726,6 +726,12 @@
     </div>
 
     <!-- MOTORE DI CALCOLO VIAGGIO E PIANIFICAZIONE SOSTE -->
+    <script src="../assets/airtable-sync.js" data-app="byd-viaggio" data-state-key="programmi_byd_viaggio_state" data-storico-key="programmi_byd_viaggio_storico" defer></script>
+    <script>
+        document.addEventListener('airtable:pull', function (e) {
+            try { applicaStato(e.detail.data); calculateTrip(); } catch (err) {}
+        });
+    </script>
     <script>
         const els = {
             distanceInput: document.getElementById('distanceInput'),
@@ -1339,6 +1345,7 @@ ${stopsText}• Arrivo previsto: ${Math.round(finalSoc)}%
                     data: raccogliStato()
                 };
                 localStorage.setItem(LS_KEY, JSON.stringify(payload));
+                if (window.AirtableSync) window.AirtableSync.onLocalSave();
             } catch (e) {}
         }
 

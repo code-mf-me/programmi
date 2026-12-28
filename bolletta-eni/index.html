@@ -1103,6 +1103,12 @@
     </section>
   </div>
 
+  <script src="../assets/airtable-sync.js" data-app="bolletta-eni" data-state-key="programmi_bolletta_eni_state" data-storico-key="programmi_bolletta_eni_storico" defer></script>
+  <script>
+    document.addEventListener('airtable:pull', function (e) {
+      try { applicaStato(e.detail.payload); calcola(); } catch (err) {}
+    });
+  </script>
   <script>
     const state = {
       mesi: 2
@@ -1583,6 +1589,7 @@
           ...raccogliStato()
         };
         localStorage.setItem(LS_KEY, JSON.stringify(payload));
+        if (window.AirtableSync) window.AirtableSync.onLocalSave();
       } catch (e) {}
     }
 
