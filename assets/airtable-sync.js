@@ -17,6 +17,7 @@
     expiresAt: 'airtable_expires_at',
     baseId: 'airtable_base_id',
     clientId: 'airtable_client_id',
+    pat: 'airtable_pat',
     pending: 'airtable_pending_sync'
   };
 
@@ -49,10 +50,12 @@
   function lsRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
 
   function clientId() { return ls(KEYS.clientId) || AIRTABLE_CLIENT_ID_DEFAULT; }
-  function accessToken() { return ls(KEYS.accessToken); }
+  function accessToken() { return ls(KEYS.accessToken) || ls(KEYS.pat); }
   function baseId() { return ls(KEYS.baseId); }
+  function hasPat() { return Boolean(ls(KEYS.pat)); }
 
   function tokenValid() {
+    if (hasPat()) return true;
     var token = accessToken();
     if (!token) return false;
     var expiresAt = Number(ls(KEYS.expiresAt) || 0);
@@ -148,15 +151,23 @@
     lsRemove(KEYS.accessToken);
     lsRemove(KEYS.refreshToken);
     lsRemove(KEYS.expiresAt);
+    lsRemove(KEYS.pat);
     lsRemove(KEYS.pending);
     setStatus('idle');
-    if (token) {
+    if (token && !hasPat()) {
       fetch(REVOKE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ client_id: clientId(), token: token }).toString()
       }).catch(function () {});
     }
+  }
+
+  function setPat(pat, base) {
+    if (pat) lsSet(KEYS.pat, pat);
+    else lsRemove(KEYS.pat);
+    if (base) lsSet(KEYS.baseId, base);
+    emitStatus();
   }
 
   function api(path, options) {
@@ -441,6 +452,7 @@
     disconnect: disconnect,
     sync: sync,
     onLocalSave: onLocalSave,
+    setPat: setPat,
     status: currentStatus,
     isConnected: isConnected,
     labels: STATUS_LABELS

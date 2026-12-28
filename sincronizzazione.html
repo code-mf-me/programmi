@@ -64,6 +64,17 @@
     </section>
 
     <section>
+      <h2>Connessione rapida con Personal Access Token (consigliata)</h2>
+      <p>Se il login con Google dà problemi, puoi usare un <strong>Personal Access Token</strong> (PAT) di Airtable: funziona subito, senza OAuth e senza token endpoint. Crea il token su <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a> con scope <code>data.records:read data.records:write schema.bases:read</code> e accesso alla base <code>programmi-backup</code>, poi incollalo qui sotto insieme all'ID della base.</p>
+      <label for="pat">Personal Access Token</label>
+      <input type="text" id="pat" placeholder="patXXXXXXXXXXXXXX" autocomplete="off">
+      <label for="base-id-pat">ID base Airtable</label>
+      <input type="text" id="base-id-pat" placeholder="appXXXXXXXXXXXXXX">
+      <p><button id="save-pat" type="button">Salva e attiva sincronizzazione</button> <span class="saved" id="saved-pat-msg">Salvata ✓</span></p>
+      <p class="note">Il PAT resta solo nel tuo browser (localStorage). Chiunque lo possegga può accedere alla tua base: non condividerlo. Puoi revificarlo in qualsiasi momento da <em>airtable.com/create/tokens</em>.</p>
+    </section>
+
+    <section>
       <h2>Come preparare la base Airtable (una sola volta)</h2>
       <ol>
         <li>Connettiti con il pulsante qui sopra o da un simulatore.</li>
@@ -115,6 +126,27 @@
         } catch (e) {}
         saved.style.display = 'inline';
         setTimeout(function () { saved.style.display = 'none'; }, 2000);
+      });
+      var patInput = document.getElementById('pat');
+      var basePatInput = document.getElementById('base-id-pat');
+      var savedPat = document.getElementById('saved-pat-msg');
+      try {
+        patInput.value = localStorage.getItem('airtable_pat') || '';
+        basePatInput.value = localStorage.getItem('airtable_base_id') || '';
+      } catch (e) {}
+      document.getElementById('save-pat').addEventListener('click', function () {
+        var pat = patInput.value.trim();
+        var base = basePatInput.value.trim();
+        try {
+          if (pat) localStorage.setItem('airtable_pat', pat);
+          else localStorage.removeItem('airtable_pat');
+          if (base) localStorage.setItem('airtable_base_id', base);
+        } catch (e) {}
+        if (window.AirtableSync && typeof window.AirtableSync.setPat === 'function') {
+          window.AirtableSync.setPat(pat, base);
+        }
+        savedPat.style.display = 'inline';
+        setTimeout(function () { savedPat.style.display = 'none'; }, 2000);
       });
     })();
   </script>
