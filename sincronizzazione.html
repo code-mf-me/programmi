@@ -64,18 +64,32 @@
     </section>
 
     <section>
-      <h2>Connessione rapida con Personal Access Token (consigliata)</h2>
-      <p>Se il login con Google dà problemi, puoi usare un <strong>Personal Access Token</strong> (PAT) di Airtable: funziona subito, senza OAuth e senza token endpoint. Crea il token su <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a> con scope <code>data.records:read data.records:write schema.bases:read</code> e accesso alla base <code>programmi-backup</code>, poi incollalo qui sotto insieme all'ID della base.</p>
-      <label for="pat">Personal Access Token</label>
-      <input type="text" id="pat" placeholder="patXXXXXXXXXXXXXX" autocomplete="off">
-      <label for="base-id-pat">ID base Airtable</label>
-      <input type="text" id="base-id-pat" placeholder="appXXXXXXXXXXXXXX">
-      <p><button id="save-pat" type="button">Salva e attiva sincronizzazione</button> <span class="saved" id="saved-pat-msg">Salvata ✓</span></p>
-      <p class="note">Il PAT resta solo nel tuo browser (localStorage). Chiunque lo possegga può accedere alla tua base: non condividerlo. Puoi revificarlo in qualsiasi momento da <em>airtable.com/create/tokens</em>.</p>
+      <h2>1. Copia la base pronta nel tuo Airtable (un clic)</h2>
+      <p>Clicca qui sotto: Airtable duplica nel tuo account una base già configurata con tabella e campi pronti.</p>
+      <p><a class="btn-template" href="https://airtable.com/shrXXXXXXXXXXXX" target="_blank" rel="noopener" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-weight:600;">📋 Copia la base «programmi-backup» nel mio Airtable</a></p>
+      <p class="note">Il link del template viene configurato dallo sviluppatore (condivisione base come template). Se non apre nulla, usa la procedura manuale qui sotto.</p>
     </section>
 
     <section>
-      <h2>Come preparare la base Airtable (una sola volta)</h2>
+      <h2>2. Crea il token di accesso (una volta sola)</h2>
+      <ol>
+        <li>Vai su <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a> → <strong>«Create new token»</strong>, nome: <code>programmi-sync</code>.</li>
+        <li>Scope: seleziona <code>data.records:read</code>, <code>data.records:write</code>, <code>schema.bases:read</code>.</li>
+        <li>Access: seleziona la base <code>programmi-backup</code>.</li>
+        <li>Clicca <strong>«Create token»</strong> e copia il token (inizia con <code>pat…</code>, viene mostrato una sola volta).</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>3. Incolla il token e attiva</h2>
+      <label for="pat">Personal Access Token</label>
+      <input type="text" id="pat" placeholder="patXXXXXXXXXXXXXX" autocomplete="off">
+      <p><button id="save-pat" type="button">Attiva sincronizzazione</button> <span class="saved" id="saved-pat-msg">Fatto ✓ — base trovata automaticamente</span></p>
+      <p class="note">Il token resta solo nel tuo browser (localStorage). La base <code>programmi-backup</code> viene individuata automaticamente per nome: non serve copiare alcun ID. Chiunque possegga il token può accedere alla tua base, quindi non condividerlo; puoi revificarlo quando vuoi da <em>airtable.com/create/tokens</em>.</p>
+    </section>
+
+    <section>
+      <h2>Come preparare la base manualmente (solo se il template non funziona)</h2>
       <ol>
         <li>Connettiti con il pulsante qui sopra o da un simulatore.</li>
         <li>Nel tuo account Airtable crea una base chiamata <code>programmi-backup</code> (o duplica il template, se disponibile, con il pulsante «Copia questa base nel tuo Airtable»).</li>
@@ -128,25 +142,26 @@
         setTimeout(function () { saved.style.display = 'none'; }, 2000);
       });
       var patInput = document.getElementById('pat');
-      var basePatInput = document.getElementById('base-id-pat');
       var savedPat = document.getElementById('saved-pat-msg');
       try {
         patInput.value = localStorage.getItem('airtable_pat') || '';
-        basePatInput.value = localStorage.getItem('airtable_base_id') || '';
       } catch (e) {}
       document.getElementById('save-pat').addEventListener('click', function () {
         var pat = patInput.value.trim();
-        var base = basePatInput.value.trim();
         try {
           if (pat) localStorage.setItem('airtable_pat', pat);
           else localStorage.removeItem('airtable_pat');
-          if (base) localStorage.setItem('airtable_base_id', base);
         } catch (e) {}
         if (window.AirtableSync && typeof window.AirtableSync.setPat === 'function') {
-          window.AirtableSync.setPat(pat, base);
+          window.AirtableSync.setPat(pat, null);
+          if (typeof window.AirtableSync.resolveBase === 'function') {
+            window.AirtableSync.resolveBase();
+          } else {
+            window.AirtableSync.sync();
+          }
         }
         savedPat.style.display = 'inline';
-        setTimeout(function () { savedPat.style.display = 'none'; }, 2000);
+        setTimeout(function () { savedPat.style.display = 'none'; }, 2500);
       });
     })();
   </script>

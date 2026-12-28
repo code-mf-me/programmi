@@ -453,6 +453,7 @@
     sync: sync,
     onLocalSave: onLocalSave,
     setPat: setPat,
+    resolveBase: resolveBaseId,
     status: currentStatus,
     isConnected: isConnected,
     labels: STATUS_LABELS
