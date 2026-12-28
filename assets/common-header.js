@@ -132,7 +132,7 @@
               '<i class="fa-solid fa-link-slash"></i> Disconnetti' +
             '</button>' +
             '<div class="ch-conn-divider"></div>' +
-            '<a class="ch-conn-item" href="sincronizzazione.html" style="text-decoration:none;">' +
+            '<a class="ch-conn-item" href="../sincronizzazione.html" style="text-decoration:none;">' +
               '<i class="fa-solid fa-circle-info" style="color:#00c2ff;"></i> Come funziona?' +
             '</a>' +
           '</div>' +
