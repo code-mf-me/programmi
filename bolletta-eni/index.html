@@ -755,34 +755,26 @@
   </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/common-header.css">
+<script src="../assets/common-header.js"></script>
+<script>
+  renderCommonHeader({
+    title: 'Simulatore Bolletta Eni Plenitude',
+    subtitle: 'Offerta Fixa Time Luce Base · Potenza 4,5 kW · IVA 10%',
+    actions: `
+      <label for="meseCorrente" style="font-size:12px;color:#94a3b8;font-weight:600;">Mese:</label>
+      <input id="meseCorrente" type="text" placeholder="Scrivi qui il mese..." style="padding:6px 10px;border-radius:8px;border:1px solid #3e485c;background:#222834;color:#e2e8f0;font-size:12px;width:130px;">
+      <button id="btnSaveFile" type="button" class="btn btn-save">Salva File</button>
+      <button id="btnLoadFile" type="button" class="btn btn-load">Carica File</button>
+      <input id="fileLoaderInput" type="file" accept=".json" class="hidden" />
+      <button id="btnResetPdf" type="button" class="btn btn-reset">Ripristina</button>
+      <button id="btnZeroKwh" type="button" class="btn btn-zero">Azzera kWh</button>
+      <button id="btnPrint" type="button" class="btn btn-print">Stampa / PDF</button>
+    `
+  });
+</script>
   <!-- PAGINA 1 -->
   <div class="sheet page-1">
-    <header class="header-bar">
-      <div class="header-left">
-        <div>
-          <h1 class="header-title">Simulatore Bolletta Eni Plenitude</h1>
-          <p class="header-sub">Offerta Fixa Time Luce Base · Potenza 4,5 kW · IVA 10%</p>
-        </div>
-        <div class="mese-box">
-          <label for="meseCorrente">Mese / Periodo:</label>
-          <input
-            id="meseCorrente"
-            type="text"
-            placeholder="Scrivi qui il mese..."
-          />
-        </div>
-      </div>
-
-      <div class="btn-group no-print">
-        <button id="btnSaveFile" type="button" class="btn btn-save">Salva File</button>
-        <button id="btnLoadFile" type="button" class="btn btn-load">Carica File</button>
-        <input id="fileLoaderInput" type="file" accept=".json" class="hidden" />
-        <button id="btnResetPdf" type="button" class="btn btn-reset">Ripristina Dati PDF</button>
-        <button id="btnZeroKwh" type="button" class="btn btn-zero">Azzera kWh</button>
-        <button id="btnPrint" type="button" class="btn btn-print">Stampa / Salva PDF</button>
-      </div>
-    </header>
-
     <section class="card">
       <!-- RIGA 1: Durata Bolletta -->
       <div class="step1-top">

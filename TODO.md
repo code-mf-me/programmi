@@ -4,7 +4,7 @@ Questo file documenta ciò che **non** è stato cambiato durante la migrazione f
 
 ## Trasversale
 
-- [ ] Valutare un collegamento «Torna alla home» in ogni programma, con stile condiviso ed esclusione dalla stampa, senza alterare layout o script esistenti.
+- [x] Collegamento «Torna alla home» in ogni programma: dal 2026-12-27 tutti i simulatori usano un header comune (`assets/common-header.js`) con link Home, titolo, bottoni organizzati e indicatore di connessione a destra con menu Connetti/Disconnetti.
 - [ ] Eseguire test completi su Chrome, Edge, Firefox e Safari, desktop e mobile, inclusi download, upload e stampa.
 - [ ] Verificare l'accessibilità: etichette degli slider, navigazione da tastiera, focus, contrasti e annunci dinamici.
 - [x] Decidere se introdurre persistenza locale dei dati; dal 2026-12-27 tutti i programmi salvano automaticamente lo stato in `localStorage` con storico ed export/import JSON con confronto timestamp.

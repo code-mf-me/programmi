@@ -475,13 +475,23 @@
     thead { background: #eee; color: black; }
   }
 </style>
+<link rel="stylesheet" href="../assets/common-header.css">
 </head>
 <body>
-
-<div class="hero-header">
-  <h1>Simulatore Finanziamento TAN & TAEG</h1>
-  <p>Confronto diretto tra valori nominali (TAN) e costi reali globali (TAEG) con piano rata per rata.</p>
-</div>
+<script src="../assets/common-header.js"></script>
+<script>
+  renderCommonHeader({
+    title: 'Simulatore Finanziamento TAN & TAEG',
+    subtitle: 'Confronto diretto tra valori nominali (TAN) e costi reali globali (TAEG) con piano rata per rata.',
+    actions: `
+      <button class="btn btn-outline" onclick="esportaCSV()">Esporta CSV</button>
+      <button class="btn btn-outline" onclick="esportaJSON()">Esporta JSON</button>
+      <button class="btn btn-outline" onclick="document.getElementById('importFileInput').click()">Importa JSON</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importaJSON(event)">
+      <button class="btn btn-primary" onclick="window.print()">Stampa / PDF</button>
+    `
+  });
+</script>
 
 <div class="container">
   <div class="grid-main">
@@ -653,13 +663,6 @@
       <div class="card">
         <div class="table-header-bar">
           <div class="section-title" style="margin-bottom: 0;">3. Piano di Ammortamento Rata per Rata</div>
-          <div class="btn-group no-print">
-            <button class="btn btn-outline" onclick="esportaCSV()">Esporta Excel (CSV)</button>
-            <button class="btn btn-outline" onclick="esportaJSON()">Esporta JSON</button>
-            <button class="btn btn-outline" onclick="document.getElementById('importFileInput').click()">Importa JSON</button>
-            <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importaJSON(event)">
-            <button class="btn btn-primary" onclick="window.print()">Stampa / Salva PDF</button>
-          </div>
         </div>
 
         <div class="table-container">

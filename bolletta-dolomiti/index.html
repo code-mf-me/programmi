@@ -624,28 +624,26 @@
   </style>
 </head>
 <body>
+<link rel="stylesheet" href="../assets/common-header.css">
+<script src="../assets/common-header.js"></script>
+<script>
+  renderCommonHeader({
+    title: 'Dolomiti Energia — Calcolo Bollette Luce',
+    subtitle: 'POD IT001E19191693 · 230V · Dolomiti Fisso Luce 36 Web',
+    actions: `
+      <label for="meseRiferimento" style="font-size:12px;color:#94a3b8;font-weight:600;">Mese:</label>
+      <input type="text" id="meseRiferimento" class="input-mese" value="" placeholder="Scrivi il mese..." style="padding:6px 10px;border-radius:8px;border:1px solid #3e485c;background:#222834;color:#e2e8f0;font-size:12px;width:130px;">
+      <button type="button" class="btn-action btn-save" onclick="salvaFile()">Salva File</button>
+      <button type="button" class="btn-action btn-load" onclick="apriCaricaFile()">Carica File</button>
+      <input type="file" id="fileInput" accept=".txt,.json,.csv" style="display:none;" onchange="caricaFile(event)">
+      <button type="button" class="btn-action" onclick="azzeraKwh()">Azzera kWh</button>
+      <button type="button" class="btn-action" onclick="ripristina()">Ripristina</button>
+      <button type="button" class="btn-action btn-print" onclick="window.print()">Stampa / PDF</button>
+    `
+  });
+</script>
 
 <div class="app-window">
-  <div class="titlebar">
-    <h1>DOLOMITI ENERGIA — CALCOLO BOLLETTE LUCE</h1>
-    <span class="contract-tag">POD IT001E19191693 • 230V • Dolomiti Fisso Luce 36 Web</span>
-  </div>
-
-  <div class="topbar-actions">
-    <div class="mese-box">
-      <label for="meseRiferimento">Mese / Bolletta:</label>
-      <input type="text" id="meseRiferimento" class="input-mese" value="" placeholder="Scrivi il mese...">
-    </div>
-    <div class="btn-group">
-      <button type="button" class="btn-action" onclick="azzeraKwh()">Azzera kWh</button>
-      <button type="button" class="btn-action" onclick="ripristina()">Ripristina Valori Ott 2026</button>
-      <button type="button" class="btn-action btn-load" onclick="apriCaricaFile()">Carica File</button>
-      <button type="button" class="btn-action btn-save" onclick="salvaFile()">Salva File</button>
-      <button type="button" class="btn-action btn-print" onclick="window.print()">Stampa / Salva PDF</button>
-      <input type="file" id="fileInput" accept=".txt,.json,.csv" style="display: none;" onchange="caricaFile(event)">
-    </div>
-  </div>
-
   <div class="workspace">
     <!-- COLONNA SINISTRA -->
     <div>

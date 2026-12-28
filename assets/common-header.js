@@ -1,0 +1,137 @@
+(function () {
+  const CONN_KEY = 'programmi_airtable_token';
+  const CONN_STATE_KEY = 'programmi_conn_state';
+
+  function getConnState() {
+    try {
+      const token = localStorage.getItem(CONN_KEY);
+      if (!token) return 'disconnected';
+      const state = localStorage.getItem(CONN_STATE_KEY);
+      if (state === 'syncing') return 'syncing';
+      return 'connected';
+    } catch (e) {
+      return 'disconnected';
+    }
+  }
+
+  function setConnState(state) {
+    try { localStorage.setItem(CONN_STATE_KEY, state); } catch (e) {}
+    updateConnUI();
+  }
+
+  function statusLabel(state) {
+    switch (state) {
+      case 'connected': return 'Sincronizzato';
+      case 'syncing': return 'Sincronizzazione...';
+      case 'offline': return 'Offline';
+      default: return 'Non connesso';
+    }
+  }
+
+  function updateConnUI() {
+    const state = navigator.onLine ? getConnState() : 'offline';
+    const dot = document.getElementById('ch-conn-dot');
+    const label = document.getElementById('ch-conn-label');
+    if (dot) { dot.className = 'ch-dot ' + state; }
+    if (label) { label.textContent = statusLabel(state); }
+
+    const menu = document.getElementById('ch-conn-menu');
+    if (!menu) return;
+    const isConnected = state === 'connected' || state === 'syncing';
+    const connectBtn = document.getElementById('ch-conn-connect');
+    const disconnectBtn = document.getElementById('ch-conn-disconnect');
+    const info = document.getElementById('ch-conn-info');
+    if (connectBtn) connectBtn.style.display = isConnected ? 'none' : 'flex';
+    if (disconnectBtn) disconnectBtn.style.display = isConnected ? 'flex' : 'none';
+    if (info) {
+      info.textContent = isConnected
+        ? 'I tuoi dati sono sincronizzati con la tua base Airtable personale via Google.'
+        : 'Connetti il tuo account Google per sincronizzare i dati tra i dispositivi. Nessun altro vede i tuoi dati.';
+    }
+  }
+
+  function toggleMenu(e) {
+    if (e) e.stopPropagation();
+    const menu = document.getElementById('ch-conn-menu');
+    if (menu) menu.classList.toggle('open');
+  }
+
+  function connectGoogle() {
+    window.location.href = 'sincronizzazione.html';
+  }
+
+  function disconnect() {
+    try {
+      localStorage.removeItem(CONN_KEY);
+      localStorage.removeItem(CONN_STATE_KEY);
+    } catch (e) {}
+    updateConnUI();
+    toggleMenu();
+  }
+
+  window.renderCommonHeader = function (opts) {
+    const title = opts.title || '';
+    const subtitle = opts.subtitle || '';
+    const actionsHtml = opts.actions || '';
+
+    const header = document.createElement('header');
+    header.className = 'ch-header';
+    header.innerHTML =
+      '<div class="ch-left">' +
+        '<a class="ch-home" href="../index.html" title="Torna alla home">' +
+          '<i class="fa-solid fa-arrow-left"></i><span>Home</span>' +
+        '</a>' +
+        '<div class="ch-title-wrap">' +
+          '<h1 class="ch-title">' + title + '</h1>' +
+          (subtitle ? '<p class="ch-subtitle">' + subtitle + '</p>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="ch-right">' +
+        '<div class="ch-actions">' + actionsHtml + '</div>' +
+        '<div class="ch-conn">' +
+          '<button class="ch-conn-toggle" id="ch-conn-toggle" type="button">' +
+            '<span class="ch-dot disconnected" id="ch-conn-dot"></span>' +
+            '<span id="ch-conn-label">Non connesso</span>' +
+            '<i class="fa-solid fa-chevron-down" style="font-size:9px;"></i>' +
+          '</button>' +
+          '<div class="ch-conn-menu" id="ch-conn-menu">' +
+            '<div class="ch-conn-info" id="ch-conn-info"></div>' +
+            '<button class="ch-conn-item" id="ch-conn-connect" type="button">' +
+              '<i class="fa-brands fa-google" style="color:#ea4335;"></i> Connetti con Google' +
+            '</button>' +
+            '<button class="ch-conn-item danger" id="ch-conn-disconnect" type="button" style="display:none;">' +
+              '<i class="fa-solid fa-link-slash"></i> Disconnetti' +
+            '</button>' +
+            '<div class="ch-conn-divider"></div>' +
+            '<a class="ch-conn-item" href="sincronizzazione.html" style="text-decoration:none;">' +
+              '<i class="fa-solid fa-circle-info" style="color:#00c2ff;"></i> Come funziona?' +
+            '</a>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    const body = document.body;
+    body.insertBefore(header, body.firstChild);
+
+    document.getElementById('ch-conn-toggle').addEventListener('click', toggleMenu);
+    const connectBtn = document.getElementById('ch-conn-connect');
+    const disconnectBtn = document.getElementById('ch-conn-disconnect');
+    if (connectBtn) connectBtn.addEventListener('click', connectGoogle);
+    if (disconnectBtn) disconnectBtn.addEventListener('click', disconnect);
+    document.addEventListener('click', function (e) {
+      const menu = document.getElementById('ch-conn-menu');
+      const toggle = document.getElementById('ch-conn-toggle');
+      if (menu && toggle && !menu.contains(e.target) && !toggle.contains(e.target)) {
+        menu.classList.remove('open');
+      }
+    });
+
+    window.addEventListener('online', updateConnUI);
+    window.addEventListener('offline', updateConnUI);
+    updateConnUI();
+  };
+
+  window.setConnState = setConnState;
+  window.getConnState = getConnState;
+  window.updateConnUI = updateConnUI;
+})();
