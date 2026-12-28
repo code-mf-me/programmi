@@ -1,8 +1,11 @@
-const CACHE_NAME = 'programmi-v2';
+const CACHE_NAME = 'programmi-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './sincronizzazione.html',
+  './airtable-callback.html',
   './assets/home.css',
+  './assets/airtable-sync.js',
   './manifest.webmanifest',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

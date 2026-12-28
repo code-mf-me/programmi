@@ -65,6 +65,7 @@ I valori letti dai campi sono normalizzati con limitazione inferiore: rata ≥ 0
 
 - **Dati trattati**: solo i quattro parametri numerici inseriti dall'utente; nessun dato personale, nessun dato di conto o di identità. I valori iniziali sono costanti nel sorgente.
 - **Persistenza**: `localStorage` con chiave `programmi_finanziamento_rata_state` (stato corrente con timestamp) e `programmi_finanziamento_rata_storico` (array degli ultimi 50 stati con timestamp). Salvataggio automatico con debounce 800 ms; ripristino all'avvio.
+- **Sincronizzazione cloud (opzionale)**: tramite il modulo condiviso `assets/airtable-sync.js`, con login «Connetti con Google» (OAuth 2.0 PKCE su Airtable), indicatore di stato e pulsante di connessione nell'angolo in alto a destra. Ogni salvataggio locale viene inviato anche alla base Airtable `programmi-backup` (tabella `simulazioni`, campo `app` = questo programma); offline si salvano solo i dati locali in una coda di sincronizzazione, e al ritorno della connessione avviene la sincronizzazione bidirezionale per timestamp (push dei locali più recenti, pull dei remoti più recenti, applicati con l'evento `airtable:pull`).
 - **Import**: file JSON con stato corrente e storico; se il timestamp del file è precedente a quello in `localStorage`, viene chiesta conferma prima di sovrascrivere.
 - **Export**: CSV del piano TAN (`piano_ammortamento_da_rata.csv`) e JSON completo (`finanziamento_rata_backup_<data>.json`) con stato corrente + storico.
 - **Stampa**: `window.print()` con CSS di stampa dedicato; nessun export PDF diretto.

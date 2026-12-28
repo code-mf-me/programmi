@@ -6,7 +6,10 @@ Sito statico con una home generale e una directory autonoma per ciascun programm
 
 ```text
 index.html                       Home con i collegamenti
+sincronizzazione.html           Pagina informativa sulla sincronizzazione Airtable
+airtable-callback.html          Callback OAuth 2.0 per Airtable
 assets/home.css                 Stile della sola home
+assets/airtable-sync.js         Modulo condiviso di sincronizzazione Airtable
 package.json                    Script e dipendenze di test
 pnpm-lock.yaml                  Versioni bloccate da pnpm
 playwright.config.mjs           Configurazione dei test browser
@@ -56,6 +59,19 @@ export PATH="$HOME/.local/bin:$PATH"
 | `pnpm run test:compare` | Confronta originale e versione attuale; richiede `originali/` |
 
 Se `originali/` manca, i confronti diretti vengono saltati con un messaggio esplicito; gli altri test proseguono. I test BYD richiedono accesso alle CDN Tailwind, Google Fonts e Font Awesome già usate dal programma.
+
+## Sincronizzazione cloud via Airtable
+
+Dal 2026-12-28 ogni simulatore include un modulo condiviso `assets/airtable-sync.js` che aggiunge, nell'angolo in alto a destra, un indicatore di stato (`Online — non connesso`, `Connesso e sincronizzato`, `Sincronizzazione in corso…`, `Offline — salvataggio solo locale`) e un pulsante «Connetti con Google» / «Disconnetti».
+
+- **OAuth 2.0 con PKCE (S256)**, solo frontend: il login è gestito da Airtable, il `code_verifier` resta in `sessionStorage`, i token in `localStorage` e nessun client secret è incluso nel codice. Il callback avviene su `airtable-callback.html`. Scope minimi: `data.records:read`, `data.records:write`, `schema.bases:read`.
+- **Struttura dati**: la base personale `programmi-backup` con la tabella `simulazioni` (campi `app`, `timestamp`, `stato`, `storico`, `versione` = 2, `dispositivo`). L'ID della base viene rilevato automaticamente via `meta/bases` oppure configurabile dalla pagina `sincronizzazione.html`, dove si può impostare anche il Client ID dell'integrazione.
+- **Doppia scrittura**: il `localStorage` resta sempre attivo; se collegati, i salvataggi vanno anche ad Airtable (record per app, aggiorno via `PATCH`).
+- **Fallback offline**: senza connessione o token i dati restano in `localStorage` con una coda di sincronizzazione; al ritorno della connessione la sincronizzazione confronta i timestamp e allinea locale e remoto (push dei locali più recenti, pull dei remoti, applicati alle pagine tramite l'evento `airtable:pull`).
+- **Token scaduto**: su 401 il modulo prova il refresh token e in caso di esito negativo riporta lo stato a non connesso.
+- **Privacy**: la base vive nell'account Airtable dell'utente; nessun dato passa per server del sito.
+
+La pagina `sincronizzazione.html` (collegata dalla home e dall'indicatore) spiega requisiti, passi, vantaggi, privacy, gestione offline e revoca dell'accesso.
 
 ## Documentazione OKF
 
