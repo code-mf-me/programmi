@@ -33,135 +33,84 @@
   </header>
   <main>
     <section>
-      <h2>Cosa serve</h2>
-      <p>Ti serve solo un <strong>account Google gratuito</strong>. Nient'altro: nessuna registrazione sul sito, nessun server nostro.</p>
+      <h2>1. Crea il progetto Supabase (una volta sola)</h2>
       <ol>
-        <li>Premi <strong>«Connetti con Google»</strong> nell'angolo in alto a destra di qualsiasi simulatore (o qui sotto).</li>
-        <li>Vieni reindirizzato ad Airtable: accedi con Google e autorizza l'integrazione.</li>
-        <li>Duplica (o crea) la base <code>programmi-backup</code> nel tuo account Airtable, come descritto sotto.</li>
-        <li>Da quel momento i dati si sincronizzano automaticamente.</li>
+        <li>Vai su <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a> → <strong>«New project»</strong>, nome: <code>programmi</code>, password del DB a scelta.</li>
+        <li>Nel progetto: <strong>SQL Editor</strong> → incolla ed esegui questo script:</li>
       </ol>
-      <div id="sync-widget" data-airtable-sync-mount></div>
-    </section>
-
-    <section>
-      <h2>Cosa si guadagna</h2>
-      <ul>
-        <li><strong>Dati sincronizzati</strong> tra PC, telefono e tablet: inizi una simulazione al computer e la ritrovi sul telefono.</li>
-        <li><strong>Backup automatico</strong>: una copia dei dati vive nella tua base Airtable, al sicuro anche se svuoti la cache del browser.</li>
-        <li><strong>Funziona anche offline</strong>: i dati si salvano comunque in locale (localStorage) e vengono sincronizzati appena torni online.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Privacy: nessun altro vede i tuoi dati</h2>
-      <p>La base Airtable è <strong>nel tuo account personale</strong>. Lo sviluppatore del sito <strong>non ha accesso</strong> ai tuoi dati. Le informazioni viaggiano solo tra il tuo browser e Airtable/Google, su connessioni cifrate HTTPS. Il token di accesso resta nel tuo browser.</p>
-    </section>
-
-    <section>
-      <h2>Cosa succede quando sei offline</h2>
-      <p>Nulla di preoccupante: i dati continuano a salvarsi in <code>localStorage</code> e l'indicatore mostra <em>«Offline — salvataggio solo locale»</em>. Quando la connessione torna, la sincronizzazione confronta i timestamp e allinea tutto automaticamente (invia i dati locali più recenti, scarica quelli remoti più recenti).</p>
-    </section>
-
-    <section>
-      <h2>1. Copia la base pronta nel tuo Airtable (un clic)</h2>
-      <p>Clicca qui sotto: Airtable duplica nel tuo account una base già configurata con tabella e campi pronti.</p>
-      <p><a class="btn-template" href="https://airtable.com/shrXXXXXXXXXXXX" target="_blank" rel="noopener" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-weight:600;">📋 Copia la base «programmi-backup» nel mio Airtable</a></p>
-      <p class="note">Il link del template viene configurato dallo sviluppatore (condivisione base come template). Se non apre nulla, usa la procedura manuale qui sotto.</p>
-    </section>
-
-    <section>
-      <h2>2. Crea il token di accesso (una volta sola)</h2>
-      <ol>
-        <li>Vai su <a href="https://airtable.com/create/tokens" target="_blank" rel="noopener">airtable.com/create/tokens</a> → <strong>«Create new token»</strong>, nome: <code>programmi-sync</code>.</li>
-        <li>Scope: seleziona <code>data.records:read</code>, <code>data.records:write</code>, <code>schema.bases:read</code>.</li>
-        <li>Access: seleziona la base <code>programmi-backup</code>.</li>
-        <li>Clicca <strong>«Create token»</strong> e copia il token (inizia con <code>pat…</code>, viene mostrato una sola volta).</li>
+      <pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;"><code>create table if not exists simulazioni (
+  id bigint generated always as identity primary key,
+  user_id uuid references auth.users(id) default auth.uid(),
+  app text not null,
+  timestamp timestamptz default now(),
+  stato jsonb,
+  storico jsonb,
+  versione int default 2,
+  dispositivo text
+);
+create unique index if not exists simulazioni_user_app on simulazioni(user_id, app);
+alter table simulazioni enable row level security;
+drop policy if exists "solo i miei dati" on simulazioni;
+create policy "solo i miei dati" on simulazioni
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);</code></pre>
+      <ol start="3">
+        <li><strong>Authentication → URL Configuration</strong>: aggiungi <code>https://code-mf-me.github.io</code> negli <em>Site URL / Redirect URLs</em>.</li>
+        <li><strong>Project Settings → API</strong>: copia <em>Project URL</em> e <em>anon public key</em>.</li>
       </ol>
     </section>
 
     <section>
-      <h2>3. Incolla il token e attiva</h2>
-      <label for="pat">Personal Access Token</label>
-      <input type="text" id="pat" placeholder="patXXXXXXXXXXXXXX" autocomplete="off">
-      <p><button id="save-pat" type="button">Attiva sincronizzazione</button> <span class="saved" id="saved-pat-msg">Fatto ✓ — base trovata automaticamente</span></p>
-      <p class="note">Il token resta solo nel tuo browser (localStorage). La base <code>programmi-backup</code> viene individuata automaticamente per nome: non serve copiare alcun ID. Chiunque possegga il token può accedere alla tua base, quindi non condividerlo; puoi revificarlo quando vuoi da <em>airtable.com/create/tokens</em>.</p>
+      <h2>2. Incolla URL e chiave anon qui (una volta sola)</h2>
+      <label for="sb-url">Project URL</label>
+      <input type="text" id="sb-url" placeholder="https://xxxxxxxx.supabase.co">
+      <label for="sb-key">anon public key</label>
+      <input type="text" id="sb-key" placeholder="eyJhbGciOi..." autocomplete="off">
+      <p><button id="save-sb" type="button">Salva configurazione</button> <span class="saved" id="saved-sb-msg">Salvata ✓</span></p>
+      <p class="note">La chiave anon è pubblica per design: la sicurezza è garantita dalle policy RLS (ogni utente vede solo i propri dati).</p>
     </section>
 
     <section>
-      <h2>Come preparare la base manualmente (solo se il template non funziona)</h2>
-      <ol>
-        <li>Connettiti con il pulsante qui sopra o da un simulatore.</li>
-        <li>Nel tuo account Airtable crea una base chiamata <code>programmi-backup</code> (o duplica il template, se disponibile, con il pulsante «Copia questa base nel tuo Airtable»).</li>
-        <li>Dentro la base crea una tabella chiamata <code>simulazioni</code> con questi campi:</li>
-      </ol>
-      <table>
-        <thead><tr><th>Campo</th><th>Tipo</th><th>Descrizione</th></tr></thead>
-        <tbody>
-          <tr><td><code>app</code></td><td>Single select</td><td>Opzioni: <code>byd-viaggio</code>, <code>finanziamento-capitale</code>, <code>finanziamento-rata</code>, <code>bolletta-eni</code>, <code>bolletta-dolomiti</code></td></tr>
-          <tr><td><code>timestamp</code></td><td>Date (ISO 8601)</td><td>Data ultimo salvataggio</td></tr>
-          <tr><td><code>stato</code></td><td>Long text</td><td>JSON dello stato corrente del simulatore</td></tr>
-          <tr><td><code>storico</code></td><td>Long text</td><td>JSON degli ultimi 50 stati</td></tr>
-          <tr><td><code>versione</code></td><td>Number</td><td>Versione schema (attuale: 2)</td></tr>
-          <tr><td><code>dispositivo</code></td><td>Single select (opzionale)</td><td><code>desktop</code>, <code>mobile</code></td></tr>
-        </tbody>
-      </table>
-      <p>Se non trovi automaticamente la base, incolla qui il suo <strong>ID</strong> (dal menu «Help / API docs» della base o dall'URL, inizia con <code>app…</code>):</p>
-      <label for="base-id">ID base Airtable</label>
-      <input type="text" id="base-id" placeholder="appXXXXXXXXXXXXXX">
-      <label for="client-id">Client ID integrazione (una sola volta, se non già preconfigurato)</label>
-      <input type="text" id="client-id" placeholder="Crea l'integrazione su airtable.com/create/oauth e incolla qui il Client ID">
-      <p><button id="save-config" type="button">Salva configurazione</button> <span class="saved" id="saved-msg">Salvata ✓</span></p>
-      <p class="note">Per usare la sincronizzazione serve un'<strong>integrazione OAuth</strong> Airtable registrata con redirect URI <code>https://code-mf-me.github.io/programmi/airtable-callback.html</code> e scope <code>data.records:read data.records:write schema.bases:read</code>. Il Client ID è pubblico (non è un segreto): il flusso usa OAuth 2.0 con PKCE, quindi nessun client secret viene mai incluso nel frontend.</p>
+      <h2>3. Accedi con la tua email (magic link)</h2>
+      <p>Nell'header di un simulatore clicca l'indicatore di connessione → <strong>«Accedi con email»</strong>, inserisci la tua email: ricevi un link di accesso, cliccalo e torni automaticamente loggato. Da quel momento i dati si sincronizzano.</p>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <p>I tuoi dati sono nel <strong>tuo progetto Supabase</strong>, isolati per utente dalle policy RLS: nessun altro utente (né lo sviluppatore del sito) può leggerli. URL e chiave anon restano solo nel tuo browser (localStorage).</p>
     </section>
 
     <section>
       <h2>Come disconnettere</h2>
-      <p>Premi <strong>«Disconnetti»</strong> nell'angolo in alto a destra di qualsiasi pagina. Per revocare definitivamente l'accesso vai su <a href="https://airtable.com/account" target="_blank" rel="noopener">airtable.com/account</a> → <em>Authorized integrations</em> e rimuovi l'integrazione. I dati restano salvati in locale nel browser.</p>
+      <p>Indicatore di connessione → <strong>«Disconnetti»</strong>. I dati restano in locale (localStorage) e nel progetto Supabase, a cui puoi accedere solo tu.</p>
     </section>
   </main>
-  <script src="assets/airtable-sync.js" data-airtable-sync defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/supabase-sync.js" data-supabase-sync defer></script>
   <script>
     (function () {
       'use strict';
-      var baseInput = document.getElementById('base-id');
-      var clientInput = document.getElementById('client-id');
-      var saved = document.getElementById('saved-msg');
+      var urlInput = document.getElementById('sb-url');
+      var keyInput = document.getElementById('sb-key');
+      var saved = document.getElementById('saved-sb-msg');
       try {
-        baseInput.value = localStorage.getItem('airtable_base_id') || '';
-        clientInput.value = localStorage.getItem('airtable_client_id') || '';
+        urlInput.value = localStorage.getItem('supabase_url') || (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url !== 'https://TUO-PROGETTO.supabase.co' ? window.SUPABASE_CONFIG.url : '');
+        keyInput.value = localStorage.getItem('supabase_anon_key') || '';
       } catch (e) {}
-      document.getElementById('save-config').addEventListener('click', function () {
+      document.getElementById('save-sb').addEventListener('click', function () {
+        var url = urlInput.value.trim();
+        var key = keyInput.value.trim();
         try {
-          if (baseInput.value.trim()) localStorage.setItem('airtable_base_id', baseInput.value.trim());
-          else localStorage.removeItem('airtable_base_id');
-          if (clientInput.value.trim()) localStorage.setItem('airtable_client_id', clientInput.value.trim());
-          else localStorage.removeItem('airtable_client_id');
+          if (url) localStorage.setItem('supabase_url', url);
+          else localStorage.removeItem('supabase_url');
+          if (key) localStorage.setItem('supabase_anon_key', key);
+          else localStorage.removeItem('supabase_anon_key');
         } catch (e) {}
+        if (window.CloudSync && typeof window.CloudSync.setConfig === 'function') {
+          window.CloudSync.setConfig(url, key);
+        }
         saved.style.display = 'inline';
         setTimeout(function () { saved.style.display = 'none'; }, 2000);
-      });
-      var patInput = document.getElementById('pat');
-      var savedPat = document.getElementById('saved-pat-msg');
-      try {
-        patInput.value = localStorage.getItem('airtable_pat') || '';
-      } catch (e) {}
-      document.getElementById('save-pat').addEventListener('click', function () {
-        var pat = patInput.value.trim();
-        try {
-          if (pat) localStorage.setItem('airtable_pat', pat);
-          else localStorage.removeItem('airtable_pat');
-        } catch (e) {}
-        if (window.AirtableSync && typeof window.AirtableSync.setPat === 'function') {
-          window.AirtableSync.setPat(pat, null);
-          if (typeof window.AirtableSync.resolveBase === 'function') {
-            window.AirtableSync.resolveBase();
-          } else {
-            window.AirtableSync.sync();
-          }
-        }
-        savedPat.style.display = 'inline';
-        setTimeout(function () { savedPat.style.display = 'none'; }, 2500);
       });
     })();
   </script>

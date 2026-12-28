@@ -2,7 +2,7 @@
   const CONN_KEY = 'programmi_airtable_token';
   const CONN_STATE_KEY = 'programmi_conn_state';
 
-  function at() { return window.AirtableSync || null; }
+  function at() { return window.CloudSync || window.AirtableSync || null; }
 
   function getConnState() {
     const a = at();
@@ -61,8 +61,8 @@
     if (disconnectBtn) disconnectBtn.style.display = connected ? 'flex' : 'none';
     if (info) {
       info.textContent = connected
-        ? 'I tuoi dati sono sincronizzati con la tua base Airtable personale via Google.'
-        : 'Connetti il tuo account Google per sincronizzare i dati tra i dispositivi. Nessun altro vede i tuoi dati.';
+        ? 'I tuoi dati sono sincronizzati con il tuo progetto Supabase personale.'
+        : 'Accedi con la tua email per sincronizzare i dati tra i dispositivi. Nessun altro vede i tuoi dati.';
     }
   }
 
@@ -74,7 +74,16 @@
 
   function connectGoogle() {
     const a = at();
-    if (a && typeof a.connect === 'function') { a.connect(); return; }
+    if (a && typeof a.connect === 'function') {
+      const email = window.prompt('Inserisci la tua email per ricevere il link di accesso:');
+      if (!email) return;
+      a.connect(email).then(function (ok) {
+        if (ok) window.alert('Ti abbiamo inviato una email: clicca il link per accedere e sincronizzare.');
+      }).catch(function (err) {
+        window.alert('Errore di accesso: ' + (err && err.message || err));
+      });
+      return;
+    }
     window.location.href = 'sincronizzazione.html';
   }
 
@@ -117,7 +126,7 @@
           '<div class="ch-conn-menu" id="ch-conn-menu">' +
             '<div class="ch-conn-info" id="ch-conn-info"></div>' +
             '<button class="ch-conn-item" id="ch-conn-connect" type="button">' +
-              '<i class="fa-brands fa-google" style="color:#ea4335;"></i> Connetti con Google' +
+              '<i class="fa-solid fa-envelope" style="color:#00c2ff;"></i> Accedi con email' +
             '</button>' +
             '<button class="ch-conn-item danger" id="ch-conn-disconnect" type="button" style="display:none;">' +
               '<i class="fa-solid fa-link-slash"></i> Disconnetti' +
@@ -150,6 +159,8 @@
     window.addEventListener('offline', updateConnUI);
     document.addEventListener('airtable:status', updateConnUI);
     document.addEventListener('airtable:pull', updateConnUI);
+    document.addEventListener('cloud:status', updateConnUI);
+    document.addEventListener('cloud:pull', updateConnUI);
     updateConnUI();
   };
 
